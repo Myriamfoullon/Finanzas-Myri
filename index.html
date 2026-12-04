@@ -1,54 +1,497 @@
-<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#315b67"><title>Finanzas Myri · Saldo real y proyectado</title><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png"><style>
+<!doctype html><html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><meta name="theme-color" content="#315b67"><title>Finanzas Myri · Saldo real y proyectado</title><style>
 :root{font-family:system-ui,-apple-system,Segoe UI,sans-serif;color:#263e43;background:#f3f7f6}*{box-sizing:border-box}body{margin:0}header{background:#315b67;color:white;padding:22px max(16px,calc((100vw - 920px)/2))}h1{margin:0;font-size:25px}header p{margin:5px 0;color:#e1eeec}main{max-width:920px;margin:auto;padding:15px}nav{display:grid;grid-template-columns:repeat(3,1fr);gap:7px;margin-bottom:15px}button{font:inherit;cursor:pointer;border:0;border-radius:10px;background:#315b67;color:white;padding:10px 13px}nav button{background:#e2eeeb;color:#315b67;font-weight:700}nav button.active{background:#315b67;color:white}section,.stat{background:white;border:1px solid #dce7e5;border-radius:15px;padding:17px;margin-bottom:14px}h2{font-size:19px;margin:0 0 12px}h3{font-size:16px;margin:0 0 8px}.muted{color:#64797e;font-size:13px}.tabs{display:none}.tabs.active{display:block}input,select{font:inherit;border:1px solid #cbdcd9;border-radius:9px;padding:10px;background:white;color:#243b40;min-width:0}label{font-size:13px;display:flex;flex-direction:column;gap:5px}label input,label select{width:100%}.form{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}.wide{grid-column:1/-1}.toolbar{display:flex;flex-wrap:wrap;gap:10px;align-items:end}.secondary{background:#e7f0ee;color:#315b67}.danger{background:#fae9e7;color:#a13e36}.tiny{font-size:12px;padding:7px 9px}.stats{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}.stat{margin:0}.stat b{font-size:21px;display:block;margin-top:7px}.green{color:#237d63}.red{color:#b15148}.list{display:grid;gap:8px}.entry{border:1px solid #e2ebe9;border-radius:12px;padding:11px;display:flex;align-items:center;gap:10px}.entry.pending{background:#fafbfb}.entry.done{background:#f1f8f5}.entry input[type=checkbox]{width:22px;height:22px;flex:none;accent-color:#26775e}.entry-info{flex:1;min-width:0}.entry-info strong{display:block;overflow-wrap:anywhere}.entry-info small{color:#698083}.entry-actions{display:flex;gap:5px;flex-wrap:wrap;justify-content:end}.amount{font-weight:700;white-space:nowrap}.tag{font-size:11px;background:#e8efee;border-radius:20px;padding:3px 6px}.bars{display:flex;align-items:end;gap:5px;height:140px;overflow-x:auto}.barcol{min-width:32px;flex:1;text-align:center}.pair{display:flex;align-items:end;justify-content:center;gap:2px;height:105px}.bar{width:40%;background:#62a38c;border-radius:4px 4px 0 0}.bar.exp{background:#dba39b}.barcol small{font-size:10px;color:#64797e}.scroll{overflow:auto}table{width:100%;border-collapse:collapse;min-width:480px}td,th{padding:10px;border-bottom:1px solid #e9f0ee;text-align:left;font-size:13px}td.num,th.num{text-align:right}footer{padding:15px;text-align:center;color:#718286;font-size:12px}.status{font-size:12px;color:#e0f2e9}.note{padding:10px;background:#f0f6f5;border-radius:10px;font-size:13px}#datebar{margin-bottom:14px}@media(max-width:600px){.stats{grid-template-columns:1fr}.stat b{font-size:20px}.entry{flex-wrap:wrap}.entry-actions{width:100%}.amount{margin-left:auto}}@media(max-width:380px){.form{grid-template-columns:1fr}}
-</style></head><body><header><h1>Finanzas Myri ✨</h1><p>Ingresos · Gastos · Balance</p><div class="status" id="status">Autoguardado activado</div></header><main><section id="datebar"><div class="toolbar"><label>Consultar fecha exacta<input type="date" id="cutoff"></label><button class="secondary" id="today">Hoy</button><button class="secondary" id="backup">Descargar respaldo JSON</button><label>Restaurar respaldo<input type="file" id="restore" accept=".json,application/json"></label></div><p class="muted">La fecha elegida muestra los movimientos de ese día. El balance se acumula hasta esa fecha, incluyendo únicamente los movimientos marcados como realizados.</p></section><nav aria-label="Secciones"><button class="active" data-tab="ingresos">Ingresos</button><button data-tab="gastos">Gastos</button><button data-tab="balance">Balance</button></nav>
-<div class="tabs active" id="ingresos"><section><h2>Ingresos del día</h2><p class="muted">Marca cada ingreso cuando realmente lo recibas. Hasta entonces no se suma al balance.</p><div id="incomeList" class="list"></div></section><section><h2>Agregar ingreso</h2><form class="form" id="incomeForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. DIF" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="monthly">Cada mes (mismo día)</option><option value="fortnight">Cada 15 días</option></select></label><label class="wide"><span><input type="checkbox" name="done"> Ya lo recibí</span></label><button class="wide">Agregar ingreso</button></form></section></div>
-<div class="tabs" id="gastos"><section><h2>Gastos del día</h2><p class="muted">Marca cada gasto cuando realmente lo pagues. Los pendientes no descuentan del balance.</p><div id="expenseList" class="list"></div></section><section><h2>Agregar gasto</h2><form class="form" id="expenseForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Renta" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="monthly">Cada mes (mismo día)</option><option value="fortnight">Cada 15 días</option></select></label><label class="wide"><span><input type="checkbox" name="done"> Ya lo pagué</span></label><button class="wide">Agregar gasto</button></form></section></div>
-<div class="tabs" id="balance"><section><h2>Saldo real vs. proyectado</h2><p class="muted">Hasta la fecha seleccionada. El saldo real incluye solo movimientos confirmados; el proyectado incluye también los pendientes.</p><div class="stats"><div class="stat"><span class="muted">Saldo real</span><b id="realBalance"></b></div><div class="stat"><span class="muted">Saldo proyectado</span><b id="projectedBalance"></b></div><div class="stat"><span class="muted">Diferencia por pendientes</span><b id="pendingDifference"></b></div></div><div id="projectionDetail" class="note"></div></section><div class="stats"><div class="stat"><span class="muted">Ingresos confirmados hasta la fecha</span><b id="totalIn" class="green"></b></div><div class="stat"><span class="muted">Gastos confirmados hasta la fecha</span><b id="totalOut" class="red"></b></div><div class="stat"><span class="muted">Balance acumulado</span><b id="totalBalance"></b></div></div><section><h2>Resumen del día seleccionado</h2><div id="daily"></div></section><section><h2>Resumen mensual de movimientos confirmados</h2><div class="bars" id="bars"></div><p class="muted">Verde: ingresos · Rosa: gastos. Solo se consideran movimientos marcados.</p></section><section><h2>Movimientos confirmados por fecha</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Balance acumulado</th></tr></thead><tbody id="periods"></tbody></table></div></section><section><h2>Sobre el saldo inicial</h2><p class="note">El balance parte de $0 antes del primer movimiento importado (25/11/2026). Puedes registrar un ingreso o gasto de ajuste si necesitas reflejar un saldo anterior.</p></section></div></main><footer>Autoguardado local en este navegador. Conserva respaldos JSON: borrar los datos del navegador puede eliminar tus registros. No hay sincronización con la nube.</footer><script>
-const seed=[{"id": "xl-2-1", "date": "2026-11-25", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-1", "date": "2026-11-25", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-6-1", "date": "2026-11-25", "type": "Ingreso", "name": "Aguinaldo", "amount": 20000}, {"id": "xl-7-1", "date": "2026-11-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-8-1", "date": "2026-11-25", "type": "Ingreso", "name": "Jess", "amount": 15000}, {"id": "xl-14-1", "date": "2026-11-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-1", "date": "2026-11-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-1", "date": "2026-11-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-1", "date": "2026-11-25", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-1", "date": "2026-11-25", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-1", "date": "2026-11-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-1", "date": "2026-11-25", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-1", "date": "2026-11-25", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-1", "date": "2026-11-25", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-24-1", "date": "2026-11-25", "type": "Gasto", "name": "Gasolina", "amount": 1000}, {"id": "xl-2-2", "date": "2026-12-10", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-2", "date": "2026-12-10", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-14-2", "date": "2026-12-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-2", "date": "2026-12-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-2", "date": "2026-12-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-19-2", "date": "2026-12-10", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-20-2", "date": "2026-12-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-2", "date": "2026-12-10", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-24-2", "date": "2026-12-10", "type": "Gasto", "name": "Gasolina", "amount": 1000}, {"id": "xl-25-2", "date": "2026-12-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-2", "date": "2026-12-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-3", "date": "2026-12-25", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-3", "date": "2026-12-25", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-5-3", "date": "2026-12-25", "type": "Ingreso", "name": "Prima", "amount": 3000}, {"id": "xl-6-3", "date": "2026-12-25", "type": "Ingreso", "name": "Aguinaldo", "amount": 30000}, {"id": "xl-7-3", "date": "2026-12-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-8-3", "date": "2026-12-25", "type": "Ingreso", "name": "Jess", "amount": 15000}, {"id": "xl-14-3", "date": "2026-12-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-3", "date": "2026-12-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-3", "date": "2026-12-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-3", "date": "2026-12-25", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-3", "date": "2026-12-25", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-3", "date": "2026-12-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-3", "date": "2026-12-25", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-3", "date": "2026-12-25", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-3", "date": "2026-12-25", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-3", "date": "2026-12-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-3", "date": "2026-12-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-28-3", "date": "2026-12-25", "type": "Gasto", "name": "Otros", "amount": 80000}, {"id": "xl-2-4", "date": "2027-01-10", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-4", "date": "2027-01-10", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-14-4", "date": "2027-01-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-4", "date": "2027-01-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-4", "date": "2027-01-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-19-4", "date": "2027-01-10", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-20-4", "date": "2027-01-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-4", "date": "2027-01-10", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-4", "date": "2027-01-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-4", "date": "2027-01-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-5", "date": "2027-01-25", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-5", "date": "2027-01-25", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-7-5", "date": "2027-01-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-5", "date": "2027-01-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-5", "date": "2027-01-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-5", "date": "2027-01-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-19-5", "date": "2027-01-25", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-20-5", "date": "2027-01-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-5", "date": "2027-01-25", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-5", "date": "2027-01-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-5", "date": "2027-01-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-6", "date": "2027-02-10", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-6", "date": "2027-02-10", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-4-6", "date": "2027-02-10", "type": "Ingreso", "name": "Tanda", "amount": 40000}, {"id": "xl-14-6", "date": "2027-02-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-6", "date": "2027-02-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-6", "date": "2027-02-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-6", "date": "2027-02-10", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-6", "date": "2027-02-10", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-19-6", "date": "2027-02-10", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-20-6", "date": "2027-02-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-6", "date": "2027-02-10", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-6", "date": "2027-02-10", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-6", "date": "2027-02-10", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-6", "date": "2027-02-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-6", "date": "2027-02-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-7", "date": "2027-02-25", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-7", "date": "2027-02-25", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-7-7", "date": "2027-02-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-7", "date": "2027-02-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-7", "date": "2027-02-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-7", "date": "2027-02-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-7", "date": "2027-02-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-7", "date": "2027-02-25", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-7", "date": "2027-02-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-7", "date": "2027-02-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-8", "date": "2027-03-10", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-8", "date": "2027-03-10", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-14-8", "date": "2027-03-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-8", "date": "2027-03-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-8", "date": "2027-03-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-8", "date": "2027-03-10", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-8", "date": "2027-03-10", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-19-8", "date": "2027-03-10", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-20-8", "date": "2027-03-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-8", "date": "2027-03-10", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-8", "date": "2027-03-10", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-8", "date": "2027-03-10", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-8", "date": "2027-03-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-8", "date": "2027-03-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-9", "date": "2027-03-25", "type": "Ingreso", "name": "DIF", "amount": 16933}, {"id": "xl-3-9", "date": "2027-03-25", "type": "Ingreso", "name": "IMSS", "amount": 11895}, {"id": "xl-7-9", "date": "2027-03-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-9", "date": "2027-03-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-9", "date": "2027-03-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-9", "date": "2027-03-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-9", "date": "2027-03-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-9", "date": "2027-03-25", "type": "Gasto", "name": "Didi", "amount": 4500}, {"id": "xl-25-9", "date": "2027-03-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-9", "date": "2027-03-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-10", "date": "2027-04-10", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-10", "date": "2027-04-10", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-19-10", "date": "2027-04-10", "type": "Gasto", "name": "Ale", "amount": 6500}, {"id": "xl-23-10", "date": "2027-04-10", "type": "Gasto", "name": "Didi", "amount": 2500}, {"id": "xl-25-10", "date": "2027-04-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-10", "date": "2027-04-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-11", "date": "2027-04-25", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-11", "date": "2027-04-25", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-7-11", "date": "2027-04-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-11", "date": "2027-04-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-11", "date": "2027-04-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-11", "date": "2027-04-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-11", "date": "2027-04-25", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-11", "date": "2027-04-25", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-11", "date": "2027-04-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-11", "date": "2027-04-25", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-11", "date": "2027-04-25", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-11", "date": "2027-04-25", "type": "Gasto", "name": "Didi", "amount": 1100}, {"id": "xl-25-11", "date": "2027-04-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-11", "date": "2027-04-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-12", "date": "2027-05-10", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-12", "date": "2027-05-10", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-14-12", "date": "2027-05-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-12", "date": "2027-05-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-12", "date": "2027-05-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-12", "date": "2027-05-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-12", "date": "2027-05-10", "type": "Gasto", "name": "Didi", "amount": 800}, {"id": "xl-25-12", "date": "2027-05-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-12", "date": "2027-05-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-13", "date": "2027-05-25", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-13", "date": "2027-05-25", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-7-13", "date": "2027-05-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-13", "date": "2027-05-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-13", "date": "2027-05-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-13", "date": "2027-05-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-13", "date": "2027-05-25", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-13", "date": "2027-05-25", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-13", "date": "2027-05-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-13", "date": "2027-05-25", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-13", "date": "2027-05-25", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-13", "date": "2027-05-25", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-13", "date": "2027-05-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-13", "date": "2027-05-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-14", "date": "2027-06-10", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-14", "date": "2027-06-10", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-14-14", "date": "2027-06-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-14", "date": "2027-06-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-14", "date": "2027-06-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-14", "date": "2027-06-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-14", "date": "2027-06-10", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-14", "date": "2027-06-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-14", "date": "2027-06-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-15", "date": "2027-06-25", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-15", "date": "2027-06-25", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-7-15", "date": "2027-06-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-23-15", "date": "2027-06-25", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-15", "date": "2027-06-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-15", "date": "2027-06-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-16", "date": "2027-07-10", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-16", "date": "2027-07-10", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-14-16", "date": "2027-07-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-16", "date": "2027-07-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-16", "date": "2027-07-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-16", "date": "2027-07-10", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-16", "date": "2027-07-10", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-16", "date": "2027-07-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-16", "date": "2027-07-10", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-16", "date": "2027-07-10", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-16", "date": "2027-07-10", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-16", "date": "2027-07-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-16", "date": "2027-07-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-17", "date": "2027-07-25", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-17", "date": "2027-07-25", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-7-17", "date": "2027-07-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-14-17", "date": "2027-07-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-17", "date": "2027-07-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-17", "date": "2027-07-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-17", "date": "2027-07-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-23-17", "date": "2027-07-25", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-17", "date": "2027-07-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-17", "date": "2027-07-25", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-18", "date": "2027-08-10", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-18", "date": "2027-08-10", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-14-18", "date": "2027-08-10", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-18", "date": "2027-08-10", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-18", "date": "2027-08-10", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-17-18", "date": "2027-08-10", "type": "Gasto", "name": "Renta", "amount": 8900}, {"id": "xl-18-18", "date": "2027-08-10", "type": "Gasto", "name": "Bluey", "amount": 4175}, {"id": "xl-20-18", "date": "2027-08-10", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-21-18", "date": "2027-08-10", "type": "Gasto", "name": "UN", "amount": 3500}, {"id": "xl-22-18", "date": "2027-08-10", "type": "Gasto", "name": "MercadoPago", "amount": 4500}, {"id": "xl-23-18", "date": "2027-08-10", "type": "Gasto", "name": "Didi", "amount": 500}, {"id": "xl-25-18", "date": "2027-08-10", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-18", "date": "2027-08-10", "type": "Gasto", "name": "Aurea", "amount": 2000}, {"id": "xl-2-19", "date": "2027-08-25", "type": "Ingreso", "name": "DIF", "amount": 18000}, {"id": "xl-3-19", "date": "2027-08-25", "type": "Ingreso", "name": "IMSS", "amount": 15000}, {"id": "xl-7-19", "date": "2027-08-25", "type": "Ingreso", "name": "Ingeniero", "amount": 12300}, {"id": "xl-8-19", "date": "2027-08-25", "type": "Ingreso", "name": "Jess", "amount": 44000}, {"id": "xl-14-19", "date": "2027-08-25", "type": "Gasto", "name": "Marifer", "amount": 2000}, {"id": "xl-15-19", "date": "2027-08-25", "type": "Gasto", "name": "Tanda Jess", "amount": 2000}, {"id": "xl-16-19", "date": "2027-08-25", "type": "Gasto", "name": "Tanda Kike", "amount": 1000}, {"id": "xl-20-19", "date": "2027-08-25", "type": "Gasto", "name": "Mami", "amount": 4000}, {"id": "xl-25-19", "date": "2027-08-25", "type": "Gasto", "name": "Ricardo", "amount": 1000}, {"id": "xl-26-19", "date": "2027-08-25", "type": "Gasto", "name": "Aurea", "amount": 2000}];
-const OLD='finanzasMyriV1',KEY='finanzasMyriV2';const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);const ds=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const date=s=>new Date(s+'T12:00:00');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-let db;try{db=JSON.parse(localStorage.getItem(KEY))}catch{}if(!db){let old;try{old=JSON.parse(localStorage.getItem(OLD))}catch{}db=old&&Array.isArray(old.entries)?{entries:old.entries.map(x=>({...x,done:!!x.done})),rules:(old.rules||[]).map(x=>({...x,repeat:x.repeat==='month'?'monthly':x.repeat,done:!!x.done})),checks:{},excluded:[]}:{entries:seed.map(x=>({...x,done:false})),rules:[],checks:{},excluded:[]}}db.entries=Array.isArray(db.entries)?db.entries:seed.map(x=>({...x,done:false}));db.rules=Array.isArray(db.rules)?db.rules:[];db.checks=db.checks||{};db.excluded=db.excluded||[];
-// Nuevos gastos fijos: se añaden una sola vez, incluso al actualizar desde una versión previa.
-function ensureFixedExpenses(){
- if(db.fixedExpensesNov2026Added)return;
- const items=[
-  {id:'fixed-aldeas-20261125',date:'2026-11-25',type:'Gasto',name:'Aldeas Infantiles',amount:500,done:false,repeat:'monthly'},
-  {id:'fixed-creditea-20261110',date:'2026-12-10',type:'Gasto',name:'Creditea',amount:1000,done:false,repeat:'monthly'},
-  {id:'fixed-creditea-20261125',date:'2026-11-25',type:'Gasto',name:'Creditea',amount:1000,done:false,repeat:'monthly'}
- ];
- for(const item of items){
-  const already=[...db.rules,...db.entries].some(x=>x.id===item.id || (x.name.toLowerCase()===item.name.toLowerCase()&&x.date===item.date&&Number(x.amount)===item.amount));
-  if(!already)db.rules.push(item);
- }
- db.fixedExpensesNov2026Added=true;
+
+nav{grid-template-columns:repeat(6,minmax(0,1fr))}
+[hidden]{display:none!important}
+dialog{max-width:min(560px,calc(100% - 24px));width:100%;max-height:90dvh;border:1px solid #cbdcd9;border-radius:15px;padding:20px;color:#263e43;box-shadow:0 8px 32px #25474942}
+dialog::backdrop{background:#132f3899}
+#editError{color:#9d332c;margin:0}
+#removeImported{margin:0}
+@media(max-width:620px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}}
+
+.demo-note{margin-top:0;margin-bottom:14px}
+.search-form{display:grid;grid-template-columns:minmax(0,2fr) minmax(0,1fr) auto;gap:10px;align-items:end}
+.search-results{list-style:none;padding:0;margin:0}
+.search-row{display:flex;flex-wrap:wrap;align-items:center;column-gap:14px;row-gap:7px}
+.search-row .entry-info{min-width:120px}
+.search-row .amount{margin-left:0}
+#searchMore{margin-top:12px}
+:focus-visible{outline:3px solid #317f78;outline-offset:2px}
+@media(max-width:520px){nav{grid-template-columns:repeat(2,minmax(0,1fr))}.search-form{grid-template-columns:minmax(0,1fr) auto}.search-form label:first-child{grid-column:1/-1}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><header><h1>Finanzas Myri ✨</h1><p>Ingresos · Gastos · Balance</p><div class="status" id="status">Autoguardado activado</div></header><main><p class="note demo-note" id="migrationNotice" hidden></p><section id="datebar"><div class="toolbar"><label>Consultar fecha exacta<input type="date" id="cutoff"></label><button class="secondary" id="today">Hoy</button><button class="secondary" id="backupJump">Descargar respaldo JSON</button><button class="secondary" id="dataJump">Restaurar respaldo</button></div><p class="muted">La fecha elegida muestra los movimientos de ese día. El balance se acumula hasta esa fecha, incluyendo únicamente los movimientos marcados como realizados.</p></section><nav aria-label="Secciones"><button class="active" data-tab="ingresos">Ingresos</button><button data-tab="gastos">Gastos</button><button data-tab="balance">Balance</button><button type="button" data-tab="buscar">Buscar</button><button type="button" data-tab="fijos">Fijos</button><button type="button" data-tab="datos">Datos</button></nav>
+<div class="tabs" id="buscar"><section aria-labelledby="buscarTitle">
+<h2 id="buscarTitle">Buscar movimientos</h2>
+<p class="muted" id="searchHelp">Busca por nombre o concepto, sin seleccionar una fecha. Incluye el historial y las repeticiones previstas de los próximos 12 meses.</p>
+<form id="searchForm" role="search" class="search-form">
+<label>Nombre o concepto<input type="search" id="searchQuery" placeholder="Ej. supermercado, nómina o internet" autocomplete="off" aria-describedby="searchHelp"></label>
+<label>Tipo de movimiento<select id="searchType"><option value="">Todos</option><option>Ingreso</option><option>Gasto</option></select></label>
+<button id="clearSearch" class="secondary" type="button">Limpiar</button>
+</form>
+<p id="searchSummary" class="muted" role="status" aria-atomic="true"></p>
+<ul id="searchResults" class="list search-results" aria-label="Movimientos encontrados"></ul>
+<button id="searchMore" class="secondary" type="button" hidden>Ver más resultados</button>
+</section></div>
+<div class="tabs active" id="ingresos"><section><h2>Ingresos del día</h2><p class="muted">Marca cada ingreso cuando realmente lo recibas. Hasta entonces no se suma al balance.</p><div id="incomeList" class="list"></div></section><section><h2>Agregar ingreso</h2><form class="form" id="incomeForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Honorarios" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
+<div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div><label class="wide"><span><input type="checkbox" name="done"> Ya lo recibí</span></label><button class="wide">Agregar ingreso</button></form></section></div>
+<div class="tabs" id="gastos"><section><h2>Gastos del día</h2><p class="muted">Marca cada gasto cuando realmente lo pagues. Los pendientes no descuentan del balance.</p><div id="expenseList" class="list"></div></section><section><h2>Agregar gasto</h2><form class="form" id="expenseForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Renta" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
+<div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div><label class="wide"><span><input type="checkbox" name="done"> Ya lo pagué</span></label><button class="wide">Agregar gasto</button></form></section></div>
+<div class="tabs" id="balance"><section><h2>Saldo real vs. proyectado</h2><p class="muted">Hasta la fecha seleccionada. El saldo real incluye solo movimientos confirmados; el proyectado incluye también los pendientes.</p><div class="stats"><div class="stat"><span class="muted">Saldo real</span><b id="realBalance"></b></div><div class="stat"><span class="muted">Saldo proyectado</span><b id="projectedBalance"></b></div><div class="stat"><span class="muted">Diferencia por pendientes</span><b id="pendingDifference"></b></div></div><div id="projectionDetail" class="note"></div></section><div class="stats"><div class="stat"><span class="muted">Ingresos confirmados hasta la fecha</span><b id="totalIn" class="green"></b></div><div class="stat"><span class="muted">Gastos confirmados hasta la fecha</span><b id="totalOut" class="red"></b></div><div class="stat"><span class="muted">Balance acumulado</span><b id="totalBalance"></b></div></div><section><h2>Resumen del día seleccionado</h2><div id="daily"></div></section><section><h2>Resumen mensual de movimientos confirmados</h2><div class="bars" id="bars"></div><p class="muted">Verde: ingresos · Rosa: gastos. Solo se consideran movimientos marcados.</p></section><section><h2>Movimientos confirmados por fecha</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Balance acumulado</th></tr></thead><tbody id="periods"></tbody></table></div></section><section><h2>Sobre el saldo inicial</h2><p class="note">El saldo inicial es $0 antes del primer movimiento. Puedes registrar un ajuste si lo necesitas. Puedes registrar un ingreso o gasto de ajuste si necesitas reflejar un saldo anterior.</p></section></div>
+<div class="tabs" id="fijos">
+<section><h2>Ingresos y gastos fijos</h2><p class="muted">Ajusta el importe, el concepto y la fecha o frecuencia de los próximos movimientos sin cambiar los anteriores.</p><div class="list" id="fixedList"></div></section>
+<section><h2>Conceptos previos que puedes programar</h2><p class="muted">Son sugerencias, no reglas automáticas. Tú decides su fecha real de pago y su frecuencia.</p><div class="list" id="importedSeries"></div></section>
+</div>
+<div class="tabs" id="datos">
+<section><h2>Importar o respaldar</h2><p id="dataStatus" class="note"></p>
+<div class="toolbar"><label>Año de las columnas de enero a agosto del Excel<select id="xlsxYear"><option value="as-is">Conservar las fechas tal como están</option><option value="2027">Usar 2027 para enero a agosto</option></select></label><label>Importar archivo JSON<input id="restore" type="file" accept=".json,application/json"></label><button class="secondary" id="backup">Descargar respaldo JSON</button></div>
+<p class="muted" id="importMessage" role="status"></p>
+<p>La importación sustituye los datos de esta copia, no los de la app anterior. El archivo convertido del Excel conserva las fechas de sus columnas y no marca los movimientos como pagados o recibidos. En el Excel, enero a agosto aparecen después de diciembre de 2026, pero dicen 2026. Elige «Usar 2027» si debían continuar en el año siguiente. El ajuste solo se aplica al archivo de importación, no a los respaldos. No subas estos archivos a GitHub.</p></section>
+</div>
+<dialog id="editDialog" aria-labelledby="editTitle"><form id="editor" class="form">
+<h2 id="editTitle" class="wide">Editar movimiento</h2>
+<label class="wide" id="scopeLabel">Aplicar a<select name="scope"><option value="single">Solo este movimiento</option><option value="series">Esta fecha y futuras repeticiones</option></select></label>
+<p class="muted wide" id="editHelp"></p>
+<label>Concepto<input name="name" required maxlength="160"></label><label>Monto (MXN)<input name="amount" type="number" required min="0.01" step="0.01"></label>
+<label><span id="editDateLabel">Fecha</span><input type="date" name="date" required></label>
+<label id="retireLabel">Tipo<select name="type" required><option>Ingreso</option><option>Gasto</option></select></label>
+<div class="wide form" id="editRepeat"><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
+<div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div></div>
+<label class="wide" id="replaceLabel" hidden><span><input type="checkbox" name="replace"> Sustituir las fechas pendientes de este concepto desde la fecha indicada</span></label>
+<p class="wide muted" id="editError" role="alert" hidden></p>
+<div class="wide toolbar"><button type="submit">Guardar cambios</button><button type="button" id="cancelEdit" class="secondary">Cancelar</button></div>
+</form></dialog>
+</main><footer>Tus movimientos se guardan en este navegador, sin sincronización con la nube. Conserva un respaldo JSON.</footer><script>
+const KEY='finanzasMyriV3';
+const legacyKeys=['finanzasMyriV2','finanzasMyriV1'];const $=id=>document.getElementById(id);const money=n=>new Intl.NumberFormat('es-MX',{style:'currency',currency:'MXN'}).format(n);const ds=d=>[d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-');const date=s=>new Date(s+'T12:00:00');const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+let db;
+function save(){try{localStorage.setItem(KEY,JSON.stringify(db));$('status').textContent='✓ Autoguardado · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){$('status').textContent='No se pudo autoguardar en este navegador.'}}
+const units=['day','week','month','year'];
+const nowDate=()=>ds(new Date());
+const validDate=value=>typeof value==='string'&&/^\d{4}-\d\d-\d\d$/.test(value)&&value>='1900-01-01'&&value<='9999-12-31'&&ds(date(value))===value;
+const newId=()=>globalThis.crypto?.randomUUID?.()||'myri-'+Date.now()+'-'+Math.random().toString(36).slice(2);
+const play=(start,step,unit)=>{
+ const d=date(start);
+ if(unit==='day'||unit==='week'){d.setDate(d.getDate()+step*(unit==='week'?7:1));return ds(d)}
+ const month=d.getMonth()+step*(unit==='year'?12:1), y=d.getFullYear();
+ const end=new Date(y,month+1,0,12).getDate();
+ return ds(new Date(y,month,Math.min(d.getDate(),end),12));
+};
+function cadence(r){
+ if(r.repeat==='weekly')return {every:1,unit:'week'};
+ if(r.repeat==='fortnight')return {every:15,unit:'day'};
+ if(r.repeat==='monthly'||r.repeat==='month')return {every:1,unit:'month'};
+ if(r.repeat==='custom'&&Number.isInteger(r.every)&&r.every>=1&&r.every<=366&&units.includes(r.unit))return {every:r.every,unit:r.unit};
+ return null;
 }
-ensureFixedExpenses();
-// Gastos adicionales recurrentes: fechas 10 y 25, sin duplicar al actualizar.
-function ensureAdditionalExpenses(){
- if(db.additionalExpensesNov2026Added)return;
- const items=[
-  {id:'fixed-lavado-20261125',date:'2026-11-25',type:'Gasto',name:'Lavado de auto',amount:75,done:false,repeat:'monthly'},
-  {id:'fixed-lavado-20261210',date:'2026-12-10',type:'Gasto',name:'Lavado de auto',amount:75,done:false,repeat:'monthly'},
-  {id:'fixed-celular-20261210',date:'2026-12-10',type:'Gasto',name:'Celular',amount:1700,done:false,repeat:'monthly'},
-  {id:'fixed-izzi-20261125',date:'2026-11-25',type:'Gasto',name:'Izzi',amount:1000,done:false,repeat:'monthly'},
-  {id:'fixed-gas-20261125',date:'2026-11-25',type:'Gasto',name:'Gas',amount:500,done:false,repeat:'monthly'}
- ];
- for(const item of items){
-  const already=[...db.rules,...db.entries].some(x=>x.id===item.id||(String(x.name).toLowerCase()===item.name.toLowerCase()&&x.date===item.date&&Number(x.amount)===item.amount));
-  if(!already)db.rules.push(item);
+function ruleDates(r,end,from=r.date,limit=Infinity){
+ const c=cadence(r);
+ if(!c||!validDate(r.date)||!validDate(end)||end<r.date)return [];
+ const diff=(date(from)-date(r.date))/86400000;
+ const fm=date(from),sm=date(r.date);
+ const months=(fm.getFullYear()-sm.getFullYear())*12+fm.getMonth()-sm.getMonth();
+ let i=Math.max(0,Math.floor((c.unit==='day'?diff:c.unit==='week'?diff/7:c.unit==='month'?months:months/12)/c.every)-1);
+ const dates=[];
+ for(;i<62000;i++){
+  const d=play(r.date,i*c.every,c.unit);
+  if(!validDate(d)||d>end||r.until&&d>=r.until)break;
+  if(d>=from){dates.push(d);if(dates.length>=limit)break}
  }
- db.additionalExpensesNov2026Added=true;
+ return dates;
 }
-ensureAdditionalExpenses();
-function save(){try{localStorage.setItem(KEY,JSON.stringify(db));$('status').textContent='✓ Autoguardado · '+new Date().toLocaleTimeString('es-MX',{hour:'2-digit',minute:'2-digit'})}catch(e){$('status').textContent='⚠ No se pudo autoguardar. Descarga un respaldo.'}}
-function occurrences(end){let a=db.entries.map(x=>({...x,virtual:false,done:!!x.done}));for(const r of db.rules){let d=date(r.date),originalDay=d.getDate(),n=0;while(ds(d)<=end&&n++<500){let id=r.id+'@'+ds(d);if(!db.excluded.includes(id))a.push({...r,id,source:r.id,virtual:true,date:ds(d),done:db.checks[id]??(ds(d)===r.date&&!!r.done)});if(r.repeat==='fortnight')d.setDate(d.getDate()+15);else{let m=d.getMonth()+1,y=d.getFullYear();if(m>11){m=0;y++}d=new Date(y,m,Math.min(originalDay,new Date(y,m+1,0).getDate()),12)}}}return a.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name))}
+function seriesLineage(r){return r.lineage||r.id}
+function occurrences(end){
+ const entries=db.entries.map(x=>({...x,virtual:false,done:!!x.done}));
+ const excluded=new Set(db.excluded);
+ const preserved=new Set(entries.filter(x=>x.lineage&&x.blockSchedule).map(x=>x.lineage+'|'+x.date));
+ for(const r of db.rules){
+  for(const date of ruleDates(r,end)){
+   const id=r.id+'@'+date;
+   if(excluded.has(id)||preserved.has(seriesLineage(r)+'|'+date))continue;
+   entries.push({...r,id,source:r.id,virtual:true,date,done:db.checks[id]??(date===r.date&&!!r.done)});
+  }
+ }
+ return entries.sort((a,b)=>a.date.localeCompare(b.date)||a.name.localeCompare(b.name));
+}
+function cadenceLabel(r){
+ if(r.repeat==='weekly')return 'Cada semana';
+ if(r.repeat==='fortnight')return 'Cada 15 días';
+ if(r.repeat==='monthly'||r.repeat==='month')return 'Cada mes';
+ const c=cadence(r);
+ if(!c)return 'No repetir';
+ const labels={day:['día','días'],week:['semana','semanas'],month:['mes','meses'],year:['año','años']};
+ return 'Cada '+c.every+' '+labels[c.unit][c.every===1?0:1];
+}
+function nextDate(r,from=nowDate()){
+ const excluded=new Set(db.excluded);
+ for(let attempts=0;attempts<=excluded.size;attempts++){
+  const d=ruleDates(r,'9999-12-31',from,1)[0];
+  if(!d||!excluded.has(r.id+'@'+d))return d||'';
+  from=play(d,1,'day');
+ }
+ return '';
+}
 function sum(a,t){return a.filter(x=>x.done&&x.type===t).reduce((s,x)=>s+Number(x.amount),0)}
-function entryHtml(x){return `<div class="entry ${x.done?'done':'pending'}"><input type="checkbox" aria-label="Confirmar ${esc(x.name)}" ${x.done?'checked':''} data-check="${esc(x.id)}"><div class="entry-info"><strong>${esc(x.name)} ${x.virtual?'<span class="tag">Recurrente</span>':''}</strong><small>${x.date} · ${x.done?(x.type==='Ingreso'?'Recibido':'Pagado'):'Pendiente'}</small></div><span class="amount ${x.type==='Ingreso'?'green':'red'}">${money(x.amount)}</span><div class="entry-actions"><button class="secondary tiny" data-edit="${esc(x.id)}">Editar</button><button class="danger tiny" data-remove="${esc(x.id)}">Quitar</button></div></div>`}
-function render(){let cutoff=$('cutoff').value;if(!cutoff)return;let a=occurrences(cutoff),today=a.filter(x=>x.date===cutoff),upto=a.filter(x=>x.date<=cutoff);$('incomeList').innerHTML=today.filter(x=>x.type==='Ingreso').map(entryHtml).join('')||'<p class="muted">Sin ingresos para esta fecha.</p>';$('expenseList').innerHTML=today.filter(x=>x.type==='Gasto').map(entryHtml).join('')||'<p class="muted">Sin gastos para esta fecha.</p>';$('totalIn').textContent=money(sum(upto,'Ingreso'));$('totalOut').textContent=money(sum(upto,'Gasto'));$('totalBalance').textContent=money(sum(upto,'Ingreso')-sum(upto,'Gasto'));let real=sum(upto,'Ingreso')-sum(upto,'Gasto');let projected=upto.reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);let pendingIn=upto.filter(x=>!x.done&&x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0);let pendingOut=upto.filter(x=>!x.done&&x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);$('realBalance').textContent=money(real);$('projectedBalance').textContent=money(projected);$('pendingDifference').textContent=money(projected-real);$('projectionDetail').textContent='Ingresos por recibir: '+money(pendingIn)+' · Gastos por pagar: '+money(pendingOut)+' · Proyección = saldo real + ingresos pendientes − gastos pendientes.';$('daily').innerHTML=`<p><b>Ingresos confirmados:</b> ${money(sum(today,'Ingreso'))}</p><p><b>Gastos confirmados:</b> ${money(sum(today,'Gasto'))}</p><p class="muted">Pendientes del día: ${today.filter(x=>!x.done).length} movimientos.</p>`;let months=[...new Set(upto.map(x=>x.date.slice(0,7)))].sort();let max=Math.max(1,...months.flatMap(m=>{let z=upto.filter(x=>x.date.startsWith(m));return [sum(z,'Ingreso'),sum(z,'Gasto')] }));$('bars').innerHTML=months.map(m=>{let z=upto.filter(x=>x.date.startsWith(m)),i=sum(z,'Ingreso'),g=sum(z,'Gasto');return `<div class="barcol"><div class="pair"><div class="bar" title="Ingresos ${money(i)}" style="height:${105*i/max}px"></div><div class="bar exp" title="Gastos ${money(g)}" style="height:${105*g/max}px"></div></div><small>${m.slice(2)}</small></div>`}).join('')||'<p class="muted">Sin movimientos confirmados.</p>';let cuts=[...new Set(upto.filter(x=>x.done).map(x=>x.date))],bal=0;$('periods').innerHTML=cuts.map(d=>{let z=upto.filter(x=>x.date===d),i=sum(z,'Ingreso'),g=sum(z,'Gasto');bal+=i-g;return `<tr><td>${d}</td><td class="num green">${money(i)}</td><td class="num red">${money(g)}</td><td class="num">${money(bal)}</td></tr>`}).join('')||'<tr><td colspan="4">Aún no hay movimientos confirmados.</td></tr>'}
+function entryHtml(x){return `<div class="entry ${x.done?'done':'pending'}"><input type="checkbox" aria-label="Confirmar ${esc(x.name)}" ${x.done?'checked':''} data-check="${esc(x.id)}"><div class="entry-info"><strong>${esc(x.name)} ${x.virtual?'<span class="tag">Recurrente</span>':''}</strong><small>${esc(x.date)}${x.category&&x.category!==x.name?' · '+esc(x.category):''} · ${x.done?(x.type==='Ingreso'?'Recibido':'Pagado'):'Pendiente'}</small></div><span class="amount ${x.type==='Ingreso'?'green':'red'}">${money(x.amount)}</span><div class="entry-actions"><button class="secondary tiny" data-edit="${esc(x.id)}">Editar</button><button class="danger tiny" data-remove="${esc(x.id)}">Quitar</button></div></div>`}
+function render(){let cutoff=$('cutoff').value;if(!cutoff)return;let a=occurrences(cutoff),today=a.filter(x=>x.date===cutoff),upto=a.filter(x=>x.date<=cutoff);$('incomeList').innerHTML=today.filter(x=>x.type==='Ingreso').map(entryHtml).join('')||'<p class="muted">Sin ingresos para esta fecha.</p>';$('expenseList').innerHTML=today.filter(x=>x.type==='Gasto').map(entryHtml).join('')||'<p class="muted">Sin gastos para esta fecha.</p>';$('totalIn').textContent=money(sum(upto,'Ingreso'));$('totalOut').textContent=money(sum(upto,'Gasto'));$('totalBalance').textContent=money(sum(upto,'Ingreso')-sum(upto,'Gasto'));let real=sum(upto,'Ingreso')-sum(upto,'Gasto');let projected=upto.reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);let pendingIn=upto.filter(x=>!x.done&&x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0);let pendingOut=upto.filter(x=>!x.done&&x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);$('realBalance').textContent=money(real);$('projectedBalance').textContent=money(projected);$('pendingDifference').textContent=money(projected-real);$('projectionDetail').textContent='Ingresos por recibir: '+money(pendingIn)+' · Gastos por pagar: '+money(pendingOut)+' · Proyección = saldo real + ingresos pendientes − gastos pendientes.';$('daily').innerHTML=`<p><b>Ingresos confirmados:</b> ${money(sum(today,'Ingreso'))}</p><p><b>Gastos confirmados:</b> ${money(sum(today,'Gasto'))}</p><p class="muted">Pendientes del día: ${today.filter(x=>!x.done).length} movimientos.</p>`;let months=[...new Set(upto.map(x=>x.date.slice(0,7)))].sort();let max=Math.max(1,...months.flatMap(m=>{let z=upto.filter(x=>x.date.startsWith(m));return [sum(z,'Ingreso'),sum(z,'Gasto')] }));$('bars').innerHTML=months.map(m=>{let z=upto.filter(x=>x.date.startsWith(m)),i=sum(z,'Ingreso'),g=sum(z,'Gasto');return `<div class="barcol"><div class="pair"><div class="bar" title="Ingresos ${money(i)}" style="height:${105*i/max}px"></div><div class="bar exp" title="Gastos ${money(g)}" style="height:${105*g/max}px"></div></div><small>${m.slice(2)}</small></div>`}).join('')||'<p class="muted">Sin movimientos confirmados.</p>';let cuts=[...new Set(upto.filter(x=>x.done).map(x=>x.date))],bal=0;$('periods').innerHTML=cuts.map(d=>{let z=upto.filter(x=>x.date===d),i=sum(z,'Ingreso'),g=sum(z,'Gasto');bal+=i-g;return `<tr><td>${esc(d)}</td><td class="num green">${money(i)}</td><td class="num red">${money(g)}</td><td class="num">${money(bal)}</td></tr>`}).join('')||'<tr><td colspan="4">Aún no hay movimientos confirmados.</td></tr>';renderSearch();renderFixed();renderDataStatus()}
+const searchNorm=value=>String(value??'').toLocaleLowerCase('es-MX')
+ .normalize('NFD').replace(/\p{M}+/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
+const searchDateFormat=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric'});
+const SEARCH_PAGE=25;
+let searchLimit=SEARCH_PAGE;
+function renderSearch(){
+ const query=$('searchQuery').value.trim();
+ const tokens=searchNorm(query).split(' ').filter(Boolean);
+ const type=$('searchType').value;
+ const summary=$('searchSummary'), results=$('searchResults'), more=$('searchMore');
+ if(!tokens.length){
+  summary.textContent=query?'Escribe un nombre o concepto para buscar.':'Prueba con «supermercado», «nomina» o «internet».';
+  results.replaceChildren();
+  more.hidden=true;
+  return;
+ }
+ const horizon=new Date();horizon.setFullYear(horizon.getFullYear()+1);
+ const matches=occurrences(ds(horizon))
+  .filter(x=>(!type||x.type===type)&&tokens.every(word=>searchNorm([x.name,x.category,x.note].filter(Boolean).join(' ')).includes(word)))
+  .sort((a,b)=>b.date.localeCompare(a.date)||a.name.localeCompare(b.name));
+ const visible=matches.slice(0,searchLimit);
+ summary.textContent=matches.length
+  ? (matches.length===1?'1 movimiento encontrado':matches.length+' movimientos encontrados')+
+   (visible.length<matches.length?' · Mostrando '+visible.length+'.':'.')
+  : 'No encontré coincidencias. Prueba con otra palabra o con todos los tipos.';
+ results.innerHTML=visible.map(x=>{
+  const kind=x.type==='Ingreso'?'Ingreso':'Gasto';
+  const status=x.done?(kind==='Ingreso'?'Recibido':'Pagado'):'Pendiente';
+  const meta=x.category&&x.category!==x.name?' · '+esc(x.category):'';
+  return `<li class="entry search-row ${x.done?'done':'pending'}"><div class="entry-info"><strong>${esc(x.name)}</strong><small>${esc(searchDateFormat.format(date(x.date)))} · ${kind} · ${status}${meta}${x.virtual?' · Recurrente':''}</small></div><span class="amount ${kind==='Ingreso'?'green':'red'}">${esc(money(x.amount))}</span><button type="button" class="secondary tiny" data-open-date="${esc(x.date)}" data-open-type="${kind}" data-open-id="${esc(x.id)}" aria-label="Ver fecha de ${esc(x.name)}">Ver fecha</button></li>`;
+ }).join('');
+ more.hidden=matches.length<=visible.length;
+}
+function resetSearchPage(){searchLimit=SEARCH_PAGE;renderSearch()}
+$('searchForm').addEventListener('submit',e=>{e.preventDefault();resetSearchPage()});
+$('searchQuery').addEventListener('input',resetSearchPage);
+$('searchType').addEventListener('change',resetSearchPage);
+$('clearSearch').addEventListener('click',()=>{
+ $('searchQuery').value='';$('searchType').value='';resetSearchPage();$('searchQuery').focus();
+});
+$('searchMore').addEventListener('click',()=>{
+ const previous=searchLimit;searchLimit+=SEARCH_PAGE;renderSearch();
+ $('searchResults').querySelectorAll('button')[previous]?.focus();
+});
+$('searchResults').addEventListener('click',e=>{
+ const button=e.target.closest('[data-open-date]');if(!button)return;
+ $('cutoff').value=button.dataset.openDate;
+ const tab=button.dataset.openType==='Ingreso'?'ingresos':'gastos';
+ document.querySelector(`nav [data-tab="${tab}"]`).click();
+ render();
+ [...document.querySelectorAll(`#${tab} [data-check]`)].find(el=>el.dataset.check===button.dataset.openId)?.focus();
+});
 function lookup(id){return occurrences($('cutoff').value).find(x=>x.id===id)}
 function setDone(id,done){let x=lookup(id);if(!x)return;if(x.virtual)db.checks[id]=done;else{let e=db.entries.find(z=>z.id===id);if(e)e.done=done}save();render()}
 function remove(id){let x=lookup(id);if(!x||!confirm('¿Quitar este movimiento?'))return;if(x.virtual)db.excluded.push(id);else db.entries=db.entries.filter(z=>z.id!==id);save();render()}
-function edit(id){let x=lookup(id);if(!x)return;let name=prompt('Concepto:',x.name);if(name===null)return;name=name.trim();if(!name)return;let amt=prompt('Monto en MXN:',x.amount);if(amt===null)return;let amount=Number(amt);if(!Number.isFinite(amount)||amount<=0){alert('Monto no válido');return}if(x.virtual){db.excluded.push(id);db.entries.push({id:'myri-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),date:x.date,type:x.type,name,amount,done:x.done})}else{let e=db.entries.find(z=>z.id===id);if(e){e.name=name;e.amount=amount}}save();render()}
+const editor=$('editor'), ed=editor.elements;
+let editState=null;
+function syncCustom(form){
+ const active=form.elements.repeat.value==='custom';
+ const custom=form.querySelector('.custom-interval');
+ custom.hidden=!active;
+ form.elements.every.disabled=!active;
+ form.elements.every.required=active;
+ form.elements.unit.disabled=!active;
+}
+for(const f of [editor,$('incomeForm'),$('expenseForm')]){
+ f.elements.repeat.addEventListener('change',()=>syncCustom(f));
+ syncCustom(f);
+}
+function repeatFields(elements){
+ const def={repeat:elements.repeat.value};
+ if(def.repeat==='custom'){
+  def.every=Number(elements.every.value);
+  def.unit=elements.unit.value;
+  if(!cadence(def))throw Error('Escribe un intervalo entero de 1 a 366.');
+ }
+ return def;
+}
+function setEditorRepeat(r){
+ ed.repeat.value=r.repeat==='month'?'monthly':r.repeat||'none';
+ ed.every.value=r.every||1;
+ ed.unit.value=r.unit||'day';
+ syncCustom(editor);
+}
+function updateEditorScope(reset=true){
+ const {row,rule,suggest,boundary,view}=editState;
+ const series=ed.scope.value==='series';
+ $('editRepeat').hidden=!series&&!suggest&&row.virtual;
+ $('replaceLabel').hidden=!suggest;
+ ed.repeat.disabled=$('editRepeat').hidden;
+ $('editDateLabel').textContent=series||suggest?'Primera fecha de la nueva programación':'Fecha';
+ ed.date.min=series||suggest?(boundary||nowDate()):'1900-01-01';
+ if(reset){
+  ed.date.value=series||suggest?(boundary||nowDate()):row.date;
+  if(series)setEditorRepeat(rule||{repeat:'monthly'});
+  else if(suggest)setEditorRepeat({repeat:'monthly'});
+  else setEditorRepeat({repeat:'none'});
+ }
+ if($('editRepeat').hidden){ed.every.disabled=true;ed.every.required=false;ed.unit.disabled=true}
+ $('editHelp').textContent=suggest
+  ?'Confirma el día real de pago. Los movimientos anteriores y confirmados se conservan.'
+  :series?'La programación anterior se conserva antes del '+searchDateFormat.format(date(boundary))+'; los movimientos confirmados no cambian. Elige «No repetir» para dejar solo la primera fecha nueva.'
+  :row.virtual?'Solo cambia esta fecha; la regla de repetición no se modifica.'
+  :'Puedes corregir este movimiento o crear una programación futura sin cambiar el registro anterior.';
+}
+function openEditor(row,{rule=null,boundary=null,suggest=null,view=null}={}){
+ editState={row,rule,boundary,suggest,view};
+ $('editTitle').textContent=suggest?'Programar concepto':view==='fixed'?'Ajustar movimiento fijo':'Editar movimiento';
+ $('editError').hidden=true;
+ $('scopeLabel').hidden=!row.virtual||view==='fixed';
+ const seriesChoice=ed.scope.querySelector('[value=series]');
+ seriesChoice.disabled=!!(boundary&&boundary<nowDate());
+ ed.scope.value=view==='fixed'&&!seriesChoice.disabled?'series':'single';
+ ed.name.value=row.name;ed.amount.value=row.amount;ed.type.value=row.type;ed.replace.checked=true;
+ updateEditorScope();
+ $('editDialog').showModal();
+}
+ed.scope.addEventListener('change',()=>updateEditorScope());
+$('cancelEdit').onclick=()=>$('editDialog').close();
+function edit(id){
+ const x=lookup(id);if(!x)return;
+ if(x.virtual){
+  const r=db.rules.find(r=>r.id===x.source);
+  openEditor(x,{rule:r,boundary:x.date});
+ } else openEditor(x);
+}
+function retainConfirmed(rule,boundary){
+ const exclude=new Set(db.excluded);
+ const confirmed=Object.keys(db.checks).filter(id=>id.startsWith(rule.id+'@')&&db.checks[id]===true).map(id=>id.slice(rule.id.length+1));
+ if(rule.done&&db.checks[rule.id+'@'+rule.date]!==false)confirmed.push(rule.date);
+ for(const d of new Set(confirmed)){
+  if(!validDate(d)||d<boundary||rule.until&&d>=rule.until)continue;
+  const id=rule.id+'@'+d;
+  if(exclude.has(id)||db.entries.some(x=>x.id===id))continue;
+  db.entries.push({id,date:d,name:rule.name,amount:rule.amount,type:rule.type,category:rule.category,note:rule.note,done:true,lineage:seriesLineage(rule),blockSchedule:true});
+ }
+}
+function makeRule(data,rep,lineage){
+ const id=newId();db.rules.push({...data,...rep,id,lineage:lineage||id,done:false});
+}
+function groupKey(x){return x.type+'|'+searchNorm(x.name)}
+function suggestions(){
+ const groups=new Map();
+ for(const x of db.entries.filter(x=>x.imported)){
+  const k=groupKey(x),g=groups.get(k)||[];
+  g.push(x);groups.set(k,g);
+ }
+ const already=new Set(db.rules.filter(x=>!x.until||x.until>nowDate()).map(x=>x.importKey||groupKey(x)));
+ return [...groups.entries()].filter(([k,g])=>g.length>=2&&!already.has(k)).map(([key,g])=>{
+  const ordered=g.slice().sort((a,b)=>a.date.localeCompare(b.date));
+  const next=ordered.find(x=>x.date>=nowDate()&&!x.done);
+  return {key,count:g.length,row:next||ordered.at(-1),next:next?.date||nowDate()};
+ }).sort((a,b)=>a.row.name.localeCompare(b.row.name,'es'));
+}
+function renderFixed(){
+ const active=db.rules.filter(r=>!r.until||r.until>nowDate()).map(r=>{
+  const next=nextDate(r), dateText=next?'Próxima fecha: '+searchDateFormat.format(date(next)):'Sin próxima fecha';
+  return `<div class="entry"><div class="entry-info"><strong>${esc(r.name)}</strong><small>${esc(r.type)} · ${esc(cadenceLabel(r))} · ${esc(dateText)}</small></div><span class="amount">${esc(money(r.amount))}</span><button type="button" class="secondary tiny" data-fixed-id="${esc(r.id)}">Ajustar</button></div>`;
+ }).join('');
+ $('fixedList').innerHTML=active||'<p class="muted">Todavía no hay reglas. Agrega un ingreso o gasto con la opción Repetir.</p>';
+ $('importedSeries').innerHTML=suggestions().map(({key,row,count})=>`<div class="entry"><div class="entry-info"><strong>${esc(row.name)}</strong><small>${esc(row.type)} · ${count} fechas en tus datos</small></div><button type="button" class="secondary tiny" data-suggest="${esc(key)}">Programar</button></div>`).join('')||'<p class="muted">No hay otros conceptos repetidos por revisar.</p>';
+}
+$('fixedList').onclick=e=>{
+ const button=e.target.closest('[data-fixed-id]');if(!button)return;
+ const r=db.rules.find(x=>x.id===button.dataset.fixedId);if(!r)return;
+ const upcoming=nextDate(r), boundary=nowDate();
+ openEditor({...r,date:upcoming||boundary,virtual:true},{rule:r,boundary,view:'fixed'});
+ ed.date.value=upcoming||boundary;
+};
+$('importedSeries').onclick=e=>{
+ const button=e.target.closest('[data-suggest]');if(!button)return;
+ const found=suggestions().find(x=>x.key===button.dataset.suggest);if(!found)return;
+ openEditor(found.row,{suggest:found,boundary:nowDate()});
+ ed.date.value=found.next;
+};
+editor.onsubmit=e=>{
+ e.preventDefault();
+ const {row,rule,suggest,boundary}=editState;
+ try{
+  const data={name:ed.name.value.trim(),amount:Number(ed.amount.value),date:ed.date.value,type:ed.type.value,category:row.category,note:row.note};
+  if(!data.name||!Number.isFinite(data.amount)||data.amount<=0||!validDate(data.date))throw Error('Revisa el concepto, el monto y la fecha.');
+  const series=ed.scope.value==='series';
+  const rep=series||suggest||!row.virtual?repeatFields(ed):{repeat:'none'};
+  if(series){
+   if(!rule||boundary<nowDate()||data.date<boundary)throw Error('Elige una fecha que no sea anterior al inicio del ajuste.');
+   retainConfirmed(rule,boundary);
+   const lineage=seriesLineage(rule);
+   if(!rule.until||boundary<rule.until)rule.until=boundary;
+   const extra={...data,importKey:rule.importKey};
+   if(rep.repeat==='none'){
+    if(!db.entries.some(x=>x.lineage===lineage&&x.date===data.date&&x.done))db.entries.push({...data,id:newId(),done:false,lineage});
+   }else makeRule(extra,rep,lineage);
+  }else if(suggest){
+   if(rep.repeat==='none')throw Error('Elige una repetición para programar el concepto.');
+   if(data.date<nowDate())throw Error('Elige una fecha de hoy en adelante para conservar el historial.');
+   if(ed.replace.checked)db.entries=db.entries.filter(x=>!(x.imported&&!x.done&&x.date>=data.date&&groupKey(x)===suggest.key));
+   const lineage=newId();
+   for(const x of db.entries)if(x.imported&&x.done&&x.date>=data.date&&groupKey(x)===suggest.key){x.lineage=lineage;x.blockSchedule=true}
+   makeRule({...data,importKey:suggest.key},rep,lineage);
+  }else if(row.virtual){
+   if(!db.excluded.includes(row.id))db.excluded.push(row.id);
+   db.entries.push({...data,id:newId(),done:row.done,lineage:seriesLineage(rule),blockSchedule:data.date===row.date});
+  }else if(rep.repeat!=='none'){
+   if(data.date<nowDate()||data.date<=row.date)throw Error('Elige una fecha futura posterior a este movimiento para conservarlo.');
+   makeRule(data,rep);
+  }else {
+   const original=db.entries.find(x=>x.id===row.id);
+   if(!original)throw Error('No encontré el movimiento original.');
+   Object.assign(original,data);
+  }
+  if(db.origin==='empty')db.origin='backup';
+  save();$('editDialog').close();
+  if(!editState.view&&!suggest)$('cutoff').value=data.date;
+  render();
+ }catch(err){$('editError').textContent=err.message;$('editError').hidden=false}
+};
 document.addEventListener('change',e=>{if(e.target.matches('[data-check]'))setDone(e.target.dataset.check,e.target.checked)});document.addEventListener('click',e=>{let b=e.target.closest('button');if(!b)return;if(b.dataset.remove)remove(b.dataset.remove);if(b.dataset.edit)edit(b.dataset.edit)});
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab))});
-function addForm(id,type){$(id).onsubmit=e=>{e.preventDefault();let f=e.target,r={id:'myri-'+Date.now()+'-'+Math.random().toString(36).slice(2,6),date:f.elements.date.value,type,name:f.elements.name.value.trim(),amount:Number(f.elements.amount.value),done:f.elements.done.checked};if(!r.date||!r.name||!(r.amount>0))return;let repeat=f.elements.repeat.value;if(repeat==='none')db.entries.push(r);else db.rules.push({...r,repeat});save();$('cutoff').value=r.date;f.reset();f.elements.date.value=r.date;render()}}addForm('incomeForm','Ingreso');addForm('expenseForm','Gasto');$('cutoff').onchange=render;$('today').onclick=()=>{$('cutoff').value=ds(new Date());render()};$('backup').onclick=()=>{let b=new Blob([JSON.stringify(db,null,2)],{type:'application/json'}),url=URL.createObjectURL(b),a=document.createElement('a');a.href=url;a.download='finanzas_myri_respaldo_'+ds(new Date())+'.json';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};$('restore').onchange=async e=>{let f=e.target.files[0];if(!f)return;try{let x=JSON.parse(await f.text());if(!Array.isArray(x.entries)||!Array.isArray(x.rules))throw Error('Formato inválido');if(confirm('¿Reemplazar tus datos por este respaldo?')){db={entries:x.entries,rules:x.rules,checks:x.checks||{},excluded:x.excluded||[],fixedExpensesNov2026Added:!!x.fixedExpensesNov2026Added,additionalExpensesNov2026Added:!!x.additionalExpensesNov2026Added};ensureFixedExpenses();ensureAdditionalExpenses();save();render();alert('Respaldo restaurado')}}catch(err){alert('No se pudo restaurar: '+err.message)}e.target.value=''};let initial=ds(new Date());$('cutoff').value=initial;document.querySelectorAll('form input[name=date]').forEach(x=>x.value=initial);save();render();
-</script><script>if('serviceWorker' in navigator && location.protocol.startsWith('http')){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(err=>console.warn('Sin modo offline:',err)));}</script></body></html>
+function addForm(id,type){
+ const f=$(id);
+ f.onsubmit=e=>{
+  e.preventDefault();
+  const el=f.elements,r={id:newId(),date:el.date.value,type,name:el.name.value.trim(),amount:Number(el.amount.value),done:el.done.checked};
+  if(!validDate(r.date)||!r.name||!Number.isFinite(r.amount)||r.amount<=0)return;
+  const freq=repeatFields(el);
+  if(freq.repeat==='none')db.entries.push(r);
+  else db.rules.push({...r,...freq});
+  if(db.origin==='empty') db.origin='backup';
+  save();$('cutoff').value=r.date;f.reset();el.date.value=r.date;syncCustom(f);render();
+ };
+}
+addForm('incomeForm','Ingreso');
+addForm('expenseForm','Gasto');
+$('cutoff').onchange=render;
+$('today').onclick=()=>{$('cutoff').value=nowDate();render()};
+$('dataJump').onclick=()=>document.querySelector('nav [data-tab=datos]').click();
+const dbFormat='financial-myri-local-v1', xlsxFormat='financial-myri-xlsx-v1';
+function renderDataStatus(){
+ const labels={empty:'No hay registros guardados en este navegador. Si usas Finanzas Myri en otro dispositivo o dirección, restaura tu respaldo aquí.',migration:'Se copiaron tus datos de la versión anterior en este navegador.',xlsx:'Datos del Excel importados. Los montos quedan guardados solo en este navegador.',backup:'Datos privados guardados en este navegador.'};
+ $('dataStatus').textContent=labels[db.origin]||labels.backup;
+}
+$('backupJump').onclick=()=>$('backup').click();
+$('backup').onclick=()=>{
+ const b=new Blob([JSON.stringify({...db,format:dbFormat},null,2)],{type:'application/json'});
+ const url=URL.createObjectURL(b),a=document.createElement('a');
+ a.href=url;a.download='Finanzas_Myri_Respaldo_'+nowDate()+'.json';a.click();
+ setTimeout(()=>URL.revokeObjectURL(url),1000);
+};
+function isClassic(x){
+ return !!x&&x.app==='Finanzas Myri'&&[1,2].includes(x.version)&&Array.isArray(x.movements);
+}
+function normalizeLegacy(x){
+ if(!isClassic(x))return x;
+ const convert=(v,rule)=>{
+  if(!v||!['ingreso','gasto'].includes(v.type))throw Error('Un registro del respaldo anterior no tiene un tipo válido.');
+  const note=typeof v.note==='string'?v.note:'';
+  const category=typeof v.category==='string'?v.category:'';
+  const name=(note.trim()||category.trim()||(v.type==='ingreso'?'Ingreso':'Gasto')).slice(0,160);
+  const common={id:v.id,date:v.date,type:v.type==='ingreso'?'Ingreso':'Gasto',amount:v.amount,name,note,category,done:!rule};
+  return rule?{...common,repeat:v.repeat==='biweekly'?'fortnight':v.repeat}:common;
+ };
+ return {entries:x.movements.map(v=>convert(v,false)),rules:(x.recurring||[]).map(v=>convert(v,true)),checks:{},excluded:[]};
+}
+
+function validateImport(x){
+ x=normalizeLegacy(x);
+ if(!x||typeof x!=='object'||!Array.isArray(x.entries)||!Array.isArray(x.rules))throw Error('No es un archivo de Finanzas Myri.');
+ if(x.entries.length>25000||x.rules.length>1000)throw Error('El archivo supera el límite de esta copia.');
+ const ids=new Set();
+ function clean(r,rule=false){
+  if(!r||typeof r!=='object'||typeof r.id!=='string'||!r.id||r.id.length>180||ids.has(r.id)||typeof r.name!=='string'||!r.name.trim()||r.name.length>160||!validDate(r.date)||!['Ingreso','Gasto'].includes(r.type)||!Number.isFinite(Number(r.amount))||Number(r.amount)<=0)throw Error('Hay un movimiento con datos incompletos o inválidos.');
+  ids.add(r.id);
+  const out={id:r.id,date:r.date,name:r.name.trim(),type:r.type,amount:Number(r.amount),done:r.done===true};
+  if(r.imported===true||/^xl-\d+-\d+$|^fixed-/.test(r.id))out.imported=true;
+  if(typeof r.lineage==='string')out.lineage=r.lineage;
+  if(r.blockSchedule===true)out.blockSchedule=true;
+  if(typeof r.category==='string')out.category=r.category;
+  if(typeof r.note==='string')out.note=r.note;
+  if(typeof r.importKey==='string')out.importKey=r.importKey;
+  if(rule){
+   Object.assign(out,{repeat:r.repeat,every:r.every,unit:r.unit});
+   if(validDate(r.until))out.until=r.until;
+   if(!cadence(out))throw Error('Hay una regla de repetición no válida.');
+  }
+  return out;
+ }
+ return {
+  entries:x.entries.map(r=>clean(r)),
+  rules:x.rules.map(r=>clean(r,true)),
+  checks:Object.fromEntries(Object.entries(x.checks||{}).filter(([k,v])=>k.includes('@')&&typeof v==='boolean')),
+  excluded:Array.isArray(x.excluded)?x.excluded.filter(k=>typeof k==='string'):[],
+  origin:x.format===xlsxFormat?'xlsx':x.origin==='demo'?'demo':'backup'
+ };
+}
+$('restore').onchange=async e=>{
+ const file=e.target.files?.[0];
+ if(!file)return;
+ const message=$('importMessage');
+ try{
+  if(file.size>12*1024*1024)throw Error('El archivo es demasiado grande.');
+  const raw=JSON.parse(await file.text());
+  const classic=isClassic(raw);
+  const changeYear=raw.format===xlsxFormat&&$('xlsxYear').value==='2027'&&Array.isArray(raw.suspected2027Dates);
+  if(changeYear){
+   const selected=new Set(raw.suspected2027Dates.filter(d=>validDate(d)&&/^2026-0[1-8]-/.test(d)));
+   raw.entries=raw.entries.map(x=>selected.has(x.date)?{...x,date:'2027'+x.date.slice(4)}:x).sort((a,b)=>a.date.localeCompare(b.date));
+  }
+  const candidate=validateImport(raw);
+  const count=candidate.entries.length;
+  if(classic){
+   const ids=new Set([...db.entries,...db.rules].map(x=>x.id));
+   const entries=candidate.entries.filter(x=>!ids.has(x.id));
+   const rules=candidate.rules.filter(x=>!ids.has(x.id));
+   if(!confirm('¿Agregar '+entries.length+' movimientos y '+rules.length+' reglas del respaldo anterior, sin reemplazar los datos de esta app?')){
+    message.textContent='No se importó ningún dato.';return;
+   }
+   db.entries.push(...entries);db.rules.push(...rules);
+   db.origin='backup';save();render();
+   message.textContent='Se agregaron '+entries.length+' movimientos y '+rules.length+' reglas del respaldo anterior.';
+   return;
+  }
+  if(!confirm('¿Cargar '+count+' movimientos? Esto sustituye únicamente los datos de esta copia. Si ya hiciste cambios aquí, descarga un respaldo primero.')){message.textContent='No se importó ningún dato.';return}
+  db=candidate;save();
+  if(raw.format===xlsxFormat && candidate.entries.length){
+   const d=candidate.entries.find(x=>x.date>=nowDate())?.date||candidate.entries.at(-1).date;
+   $('cutoff').value=d;
+  }
+  render();message.textContent='Importación completada: '+count+' movimientos y '+db.rules.length+' reglas.'+(changeYear?' Enero a agosto se importaron en 2027.':'');
+ }catch(err){message.textContent='No se importó el archivo: '+err.message}
+ finally{e.target.value=''}
+};
+const emptyDB=()=>({entries:[],rules:[],checks:{},excluded:[],origin:'empty'});
+function loadCurrentOrMigrate(){
+ let failure=null;
+ for(const key of [KEY,...legacyKeys]){
+  try{
+   let text=localStorage.getItem(key);
+   if(!text&&key==='finanzasMyriV1'&&localStorage.getItem('finanzasMyriRecurringV1'))text='[]';
+   if(!text)continue;
+   let old=JSON.parse(text);
+   if(key==='finanzasMyriV1'&&Array.isArray(old))old={app:'Finanzas Myri',version:2,movements:old,recurring:JSON.parse(localStorage.getItem('finanzasMyriRecurringV1')||'[]')};
+   const legacy=key!==KEY;
+   if(legacy&&Array.isArray(old.entries)&&!Array.isArray(old.rules))old.rules=[];
+   const restored=validateImport(old);
+   restored.origin=legacy?'migration':old.origin||'backup';
+   if(legacy){
+    const notice=$('migrationNotice');
+    notice.textContent='Copié los movimientos y reglas de la versión anterior en este navegador. La copia anterior sigue intacta.';
+    notice.hidden=false;
+   }
+   return restored;
+  }catch(err){failure=err;break}
+ }
+ if(failure){
+  const notice=$('migrationNotice');
+  notice.textContent='No pude leer los datos anteriores. No los borré. Usa «Restaurar respaldo» para recuperar una copia, o vuelve a la versión anterior.';
+  notice.hidden=false;
+ }
+ return emptyDB();
+}
+db=loadCurrentOrMigrate();
+let initial=ds(new Date());$('cutoff').value=initial;document.querySelectorAll('form input[name=date]').forEach(x=>x.value=initial);if(db.origin!=='empty')save();render();
+</script><script>if('serviceWorker' in navigator && window.isSecureContext){window.addEventListener('load',()=>navigator.serviceWorker.register('./sw.js').catch(()=>{}),{once:true});}</script></body></html>
