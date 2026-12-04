@@ -42,8 +42,8 @@ dialog::backdrop{background:#132f3899}
 </div>
 <div class="tabs" id="datos">
 <section><h2>Importar o respaldar</h2><p id="dataStatus" class="note"></p>
-<div class="toolbar"><label>Año de las columnas de enero a agosto del Excel<select id="xlsxYear"><option value="as-is">Conservar las fechas tal como están</option><option value="2027">Usar 2027 para enero a agosto</option></select></label><label>Importar archivo JSON<input id="restore" type="file" accept=".json,application/json"></label><button class="secondary" id="backup">Descargar respaldo JSON</button></div>
-<p class="muted" id="importMessage" role="status"></p>
+<div class="toolbar"><label>Año de las columnas de enero a agosto del Excel<select id="xlsxYear"><option value="as-is">Conservar las fechas tal como están</option><option value="2027">Usar 2027 para enero a agosto</option></select></label><label>Importar archivo JSON<input id="restore" type="file" aria-describedby="importFileHelp"></label><button class="secondary" id="backup">Descargar respaldo JSON</button></div>
+<p class="muted" id="importFileHelp">Selecciona el JSON de Finanzas Myri en Descargas. La app revisa el contenido después de abrirlo, aunque tu teléfono no lo identifique como JSON.</p><p class="muted" id="importMessage" role="status"></p>
 <p>La importación sustituye los datos de esta copia, no los de la app anterior. El archivo convertido del Excel conserva las fechas de sus columnas y no marca los movimientos como pagados o recibidos. En el Excel, enero a agosto aparecen después de diciembre de 2026, pero dicen 2026. Elige «Usar 2027» si debían continuar en el año siguiente. El ajuste solo se aplica al archivo de importación, no a los respaldos. No subas estos archivos a GitHub.</p></section>
 </div>
 <dialog id="editDialog" aria-labelledby="editTitle"><form id="editor" class="form">

@@ -1,7 +1,7 @@
 'use strict';
 const root=new URL(self.registration.scope);
 const prefix='finanzas-myri-pwa:'+root.pathname+':';
-const version=prefix+'35438f49417f';
+const version=prefix+'915172b479dd';
 const urls=["index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"].map(path=>new URL(path,root).href);
 const index=urls[0];
 self.addEventListener('install',event=>{
