@@ -140,7 +140,7 @@ nav{grid-template-columns:repeat(4,minmax(0,1fr))}
 <p class="muted wide" id="editHelp"></p>
 <label>Concepto<input name="name" required maxlength="160"></label><label>Monto (MXN)<input name="amount" type="number" required min="0.01" step="0.01"></label>
 <label><span id="editDateLabel">Fecha</span><input type="date" name="date" required></label>
-<label id="retireLabel">Tipo<select name="type" required><option>Ingreso</option><option>Gasto</option></select></label>
+<label id="retireLabel">Tipo<select name="type" required><option>Ingreso</option><option>Gasto</option></select></label><label>Categoría<select name="category"><option>Vivienda</option><option>Alimentación</option><option>Transporte</option><option>Salud</option><option>Servicios</option><option>Mascotas</option><option>Entretenimiento</option><option>Compras</option><option>Deudas</option><option>Ahorro</option><option>Otros</option><option>Sueldo</option><option>Ingreso extra</option><option>Regalo</option><option>Reembolso</option></select></label>
 <div class="wide form" id="editRepeat"><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
 <div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div></div>
 <label class="wide" id="replaceLabel" hidden><span><input type="checkbox" name="replace"> Sustituir las fechas pendientes de este concepto desde la fecha indicada</span></label>
@@ -412,7 +412,7 @@ function openEditor(row,{rule=null,boundary=null,suggest=null,view=null}={}){
  const seriesChoice=ed.scope.querySelector('[value=series]');
  seriesChoice.disabled=!!(boundary&&boundary<nowDate());
  ed.scope.value=view==='fixed'&&!seriesChoice.disabled?'series':'single';
- ed.name.value=row.name;ed.amount.value=row.amount;ed.type.value=row.type;ed.replace.checked=true;
+ ed.name.value=row.name;ed.amount.value=row.amount;ed.type.value=row.type;ed.category.value=row.category||suggestedCategory(row);ed.replace.checked=true;
  updateEditorScope();
  $('editDialog').showModal();
 }
@@ -478,7 +478,7 @@ editor.onsubmit=e=>{
  e.preventDefault();
  const {row,rule,suggest,boundary}=editState;
  try{
-  const data={name:ed.name.value.trim(),amount:Number(ed.amount.value),date:ed.date.value,type:ed.type.value,category:row.category,note:row.note};
+  const data={name:ed.name.value.trim(),amount:Number(ed.amount.value),date:ed.date.value,type:ed.type.value,category:ed.category.value,note:row.note};
   if(!data.name||!Number.isFinite(data.amount)||data.amount<=0||!validDate(data.date))throw Error('Revisa el concepto, el monto y la fecha.');
   const series=ed.scope.value==='series';
   const rep=series||suggest||!row.virtual?repeatFields(ed):{repeat:'none'};
