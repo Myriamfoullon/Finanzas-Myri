@@ -1,7 +1,7 @@
 'use strict';
 const root=new URL(self.registration.scope);
 const prefix='finanzas-myri-pwa:'+root.pathname+':';
-const version=prefix+'orange-light-20270101-dashboard1';
+const version=prefix+'orange-light-20270101-dashboard2';
 const urls=["index.html", "manifest.webmanifest", "icon.svg", "icon-192.png", "icon-512.png"].map(path=>new URL(path,root).href);
 const index=urls[0];
 self.addEventListener('install',event=>{
