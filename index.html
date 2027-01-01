@@ -256,8 +256,9 @@ function monthEnd(month){return ds(new Date(Number(month.slice(0,4)),Number(mont
 function rangeRows(from,to){
  const rows=db.entries.filter(x=>x.date>=from&&x.date<=to).map(x=>({...x,virtual:false,done:!!x.done}));
  const excluded=new Set(db.excluded);
+ const preserved=new Set(rows.filter(x=>x.lineage&&x.blockSchedule).map(x=>x.lineage+'|'+x.date));
  for(const r of db.rules)for(const d of ruleDates(r,to,from)){
-  const id=r.id+'@'+d;if(excluded.has(id))continue;
+  const id=r.id+'@'+d;if(excluded.has(id)||preserved.has(seriesLineage(r)+'|'+d))continue;
   rows.push({...r,id,source:r.id,virtual:true,date:d,done:db.checks[id]??(d===r.date&&!!r.done)});
  }
  return rows;
