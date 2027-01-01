@@ -520,12 +520,15 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  $('datebar').hidden=b.dataset.tab==='balance';
  if(b.dataset.tab==='balance'||b.dataset.tab==='inicio'||b.dataset.tab==='informes')render();
 });
-document.querySelectorAll('[data-tab-jump]').forEach(b=>b.addEventListener('click',()=>document.querySelector('nav [data-tab="'+b.dataset.tabJump+'"]').click()));\n$('reportMonth').addEventListener('change',renderReports);\nfunction addForm(id,type){
+document.querySelectorAll('[data-tab-jump]').forEach(b=>b.addEventListener('click',()=>document.querySelector('nav [data-tab="'+b.dataset.tabJump+'"]').click()));
+$('reportMonth').addEventListener('change',renderReports);
+function addForm(id,type){
  const f=$(id);
  f.onsubmit=e=>{
   e.preventDefault();
   const el=f.elements,r={id:newId(),date:el.date.value,type,name:el.name.value.trim(),amount:Number(el.amount.value),done:el.done.checked};
   if(!validDate(r.date)||!r.name||!Number.isFinite(r.amount)||r.amount<=0)return;
+  r.category=el.category?.value||'Otros';
   const freq=repeatFields(el);
   if(freq.repeat==='none')db.entries.push(r);
   else db.rules.push({...r,...freq});
