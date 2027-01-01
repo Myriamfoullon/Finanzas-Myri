@@ -49,7 +49,32 @@ input:focus,select:focus{outline:2px solid #e9a16f;outline-offset:1px;border-col
 .note{background:#fff1e6;color:#654632}
 footer{color:#82766d}
 @media(max-width:520px){main{padding:13px 11px 24px}section{padding:15px;border-radius:15px}nav{gap:6px}nav button{padding:9px 7px;font-size:13px}}
-</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><header><h1>Finanzas Myri ✨</h1><p>Ingresos · Gastos · Balance</p><div class="status" id="status">Autoguardado activado</div></header><main><p class="note demo-note" id="migrationNotice" hidden></p><section id="datebar"><div class="toolbar"><label>Fecha de los movimientos<input type="date" id="cutoff"></label><button class="secondary" id="today">Hoy</button><button class="secondary" id="backupJump">Descargar respaldo JSON</button><button class="secondary" id="dataJump">Restaurar respaldo</button></div><p class="muted">Aquí puedes ver los movimientos de un día. Cada registro conserva su propia fecha.</p></section><nav aria-label="Secciones"><button class="active" data-tab="ingresos">Ingresos</button><button data-tab="gastos">Gastos</button><button data-tab="balance">Balance</button><button type="button" data-tab="buscar">Buscar</button><button type="button" data-tab="fijos">Fijos</button><button type="button" data-tab="datos">Datos</button></nav>
+
+:root{--myri-orange:#c65f28;--myri-orange-dark:#a94e20}
+nav{grid-template-columns:repeat(4,minmax(0,1fr))}
+.tabs#inicio.active,.tabs#informes.active{display:block}
+.welcome-panel{background:linear-gradient(135deg,#fff2e7,#fffaf6);border-color:#f0d2bd}
+.welcome-panel h2{font-size:25px;margin:3px 0 5px}
+.eyebrow{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#b65b2d;margin:0 0 6px}
+.dashboard-stats{grid-template-columns:repeat(4,minmax(0,1fr));margin-top:16px}
+.dashboard-stats .stat{padding:12px}
+.dashboard-stats .stat b{font-size:clamp(16px,2.7vw,23px)}
+.dashboard-stats small{display:block;color:#88796e;font-size:11px;margin-top:4px}
+.section-heading{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.month-control{min-width:150px}
+.category-chart{display:grid;gap:12px}
+.cat-line{display:grid;grid-template-columns:minmax(95px,1fr) minmax(90px,2fr) auto;gap:9px;align-items:center;font-size:13px}
+.cat-track{height:10px;background:#f6e9df;border-radius:99px;overflow:hidden}
+.cat-fill{height:100%;background:linear-gradient(90deg,#d97843,#e9a16f);border-radius:99px}
+.cat-amount{font-weight:700;white-space:nowrap;font-variant-numeric:tabular-nums}
+.projection-chart{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px;align-items:end;min-height:155px}
+.proj-col{display:flex;flex-direction:column;align-items:center;justify-content:end;gap:6px;min-width:0;font-size:11px;text-align:center}
+.proj-bar-wrap{height:105px;width:100%;display:flex;align-items:end;justify-content:center;background:#fff7f0;border-radius:9px 9px 4px 4px;overflow:hidden}
+.proj-bar{width:65%;min-height:3px;background:linear-gradient(180deg,#e99a65,#c65f28);border-radius:7px 7px 0 0}
+.proj-value{font-size:10px;color:#72513c;overflow-wrap:anywhere}
+.proj-month{font-weight:700;color:#74533e}
+@media(max-width:620px){nav{grid-template-columns:repeat(3,minmax(0,1fr))}.dashboard-stats{grid-template-columns:repeat(2,minmax(0,1fr))}.projection-chart{gap:4px}.cat-line{grid-template-columns:85px minmax(45px,1fr) auto;gap:6px}.cat-amount{font-size:11px}}
+</style><link rel="manifest" href="./manifest.webmanifest"><link rel="icon" href="./icon.svg" type="image/svg+xml"><link rel="apple-touch-icon" href="./icon-192.png"></head><body><header><h1>Finanzas Myri ✨</h1><p>Ingresos · Gastos · Balance</p><div class="status" id="status">Autoguardado activado</div></header><main><p class="note demo-note" id="migrationNotice" hidden></p><section id="datebar"><div class="toolbar"><label>Fecha de los movimientos<input type="date" id="cutoff"></label><button class="secondary" id="today">Hoy</button><button class="secondary" id="backupJump">Descargar respaldo JSON</button><button class="secondary" id="dataJump">Restaurar respaldo</button></div><p class="muted">Aquí puedes ver los movimientos de un día. Cada registro conserva su propia fecha.</p></section><nav aria-label="Secciones"><button class="active" data-tab="inicio">Inicio</button><button data-tab="ingresos">Ingresos</button><button data-tab="gastos">Gastos</button><button data-tab="balance">Balance</button><button type="button" data-tab="buscar">Buscar</button><button type="button" data-tab="fijos">Fijos</button><button type="button" data-tab="informes">Informes</button><button type="button" data-tab="datos">Datos</button></nav>
 <div class="tabs" id="buscar"><section aria-labelledby="buscarTitle">
 <h2 id="buscarTitle">Buscar movimientos</h2>
 <p class="muted" id="searchHelp">Busca por nombre o concepto, sin seleccionar una fecha. Incluye el historial y las repeticiones previstas de los próximos 12 meses.</p>
@@ -62,10 +87,18 @@ footer{color:#82766d}
 <ul id="searchResults" class="list search-results" aria-label="Movimientos encontrados"></ul>
 <button id="searchMore" class="secondary" type="button" hidden>Ver más resultados</button>
 </section></div>
-<div class="tabs active" id="ingresos"><section><h2>Ingresos del día</h2><p class="muted">Marca cada ingreso cuando realmente lo recibas. Antes de confirmarlo, aparece solo en el saldo proyectado si su fecha ya entró en el corte.</p><div id="incomeList" class="list"></div></section><section><h2>Agregar ingreso</h2><form class="form" id="incomeForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Honorarios" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
+<div class="tabs active" id="inicio">
+<section class="welcome-panel"><p class="eyebrow">PANEL FINANCIERO PERSONAL</p><h2>Hola, Myriam 🧡</h2><p class="muted">Una vista clara de tu dinero, tus próximos compromisos y tus avances.</p>
+<div class="stats dashboard-stats"><div class="stat"><span class="muted">Saldo real</span><b id="homeReal"></b><small>Movimientos confirmados</small></div><div class="stat"><span class="muted">Saldo proyectado</span><b id="homeProjected"></b><small>Incluye pendientes hasta hoy</small></div><div class="stat"><span class="muted">Por recibir</span><b id="homePendingIn"></b><small>Ingresos pendientes</small></div><div class="stat"><span class="muted">Por pagar</span><b id="homePendingOut"></b><small>Gastos pendientes</small></div></div></section>
+<section><div class="section-heading"><div><p class="eyebrow">PRÓXIMOS 30 DÍAS</p><h2>Lo que viene</h2></div><button class="secondary tiny" type="button" data-tab-jump="balance">Ver balance</button></div><div id="homeUpcoming" class="list"></div></section>
+<section><p class="eyebrow">TU DINERO EN MOVIMIENTO</p><h2>Proyección de los próximos 6 meses</h2><p class="muted">Estimación con los ingresos y gastos registrados, incluidos los recurrentes.</p><div id="homeProjection" class="projection-chart"></div></section>
+<section><p class="eyebrow">EN QUÉ SE VA</p><h2>Gastos por categoría</h2><p class="muted">Este mes, con movimientos clasificados y una categoría sugerida para los registros anteriores.</p><div id="homeCategories" class="category-chart"></div><button class="secondary" type="button" data-tab-jump="informes">Ver informe completo</button></section>
+</div>
+<div class="tabs" id="ingresos"><section><h2>Ingresos del día</h2><p class="muted">Marca cada ingreso cuando realmente lo recibas. Antes de confirmarlo, aparece solo en el saldo proyectado si su fecha ya entró en el corte.</p><div id="incomeList" class="list"></div></section><section><h2>Agregar ingreso</h2><form class="form" id="incomeForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Honorarios" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Categoría<select name="category"><option>Vivienda</option><option>Alimentación</option><option>Transporte</option><option>Salud</option><option>Servicios</option><option>Mascotas</option><option>Entretenimiento</option><option>Compras</option><option>Deudas</option><option>Ahorro</option><option>Otros</option><option>Sueldo</option><option>Ingreso extra</option><option>Regalo</option><option>Reembolso</option></select></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
 <div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div><label class="wide"><span><input type="checkbox" name="done"> Ya lo recibí</span></label><button class="wide">Agregar ingreso</button></form></section></div>
 <div class="tabs" id="gastos"><section><h2>Gastos del día</h2><p class="muted">Marca cada gasto cuando realmente lo pagues. Antes de confirmarlo, aparece solo en el saldo proyectado si su fecha ya entró en el corte.</p><div id="expenseList" class="list"></div></section><section><h2>Agregar gasto</h2><form class="form" id="expenseForm"><label>Fecha<input type="date" name="date" required></label><label>Concepto<input name="name" placeholder="Ej. Renta" required></label><label>Monto (MXN)<input name="amount" type="number" min="0.01" step="0.01" required></label><label>Repetir<select name="repeat"><option value="none">No repetir</option><option value="weekly">Cada semana</option><option value="fortnight">Cada 15 días</option><option value="monthly">Cada mes (mismo día)</option><option value="custom">Personalizado</option></select></label>
 <div class="wide form custom-interval" hidden><label>Cada cuántos<input name="every" type="number" min="1" max="366" step="1" value="1"></label><label>Unidad<select name="unit"><option value="day">Días</option><option value="week">Semanas</option><option value="month">Meses</option><option value="year">Años</option></select></label></div><label class="wide"><span><input type="checkbox" name="done"> Ya lo pagué</span></label><button class="wide">Agregar gasto</button></form></section></div>
+<div class="tabs" id="informes"><section><div class="section-heading"><div><p class="eyebrow">ANÁLISIS</p><h2>Informes financieros</h2></div><label class="month-control">Mes a consultar<input type="month" id="reportMonth"></label></div><div class="stats"><div class="stat"><span class="muted">Ingresos del mes</span><b id="reportIncome"></b></div><div class="stat"><span class="muted">Gastos del mes</span><b id="reportExpense"></b></div><div class="stat"><span class="muted">Balance del mes</span><b id="reportBalance"></b></div></div></section><section><h2>Gastos por categoría</h2><div id="reportCategories" class="category-chart"></div></section><section><h2>Ingresos por fuente</h2><div id="reportSources" class="category-chart"></div></section><section><h2>Comparativo de los últimos 6 meses</h2><div id="reportTrend" class="projection-chart"></div></section><p class="muted">Los registros antiguos sin categoría se agrupan mediante una sugerencia basada en su concepto. Puedes asignar categorías al capturar nuevos movimientos.</p></div>
 <div class="tabs" id="balance"><section><h2>Saldo real y proyectado a la fecha</h2><div class="toolbar"><label>Saldo hasta esta fecha<input type="date" id="balanceCutoff" min="1900-01-01" max="9999-12-31" aria-describedby="balanceHelp"></label><button type="button" class="secondary" id="balanceToday">Usar hoy</button></div><p class="muted" id="balanceLabel" aria-live="polite"></p><p class="muted" id="balanceHelp">Confirmar un pago o ingreso de una fecha incluida cambia el saldo real. Si el movimiento ya era parte del proyectado, confirmarlo no cambia ese total. Las fechas posteriores al corte aún no se suman.</p><div class="stats"><div class="stat"><span class="muted">Saldo real</span><b id="realBalance"></b></div><div class="stat"><span class="muted">Saldo proyectado</span><b id="projectedBalance"></b></div><div class="stat"><span class="muted">Diferencia por pendientes</span><b id="pendingDifference"></b></div></div><div id="projectionDetail" class="note"></div><p id="balanceNext" class="muted"></p></section><div class="stats"><div class="stat"><span class="muted">Ingresos confirmados hasta la fecha</span><b id="totalIn" class="green"></b></div><div class="stat"><span class="muted">Gastos confirmados hasta la fecha</span><b id="totalOut" class="red"></b></div><div class="stat"><span class="muted">Saldo real acumulado</span><b id="totalBalance"></b></div></div><section><h2>Resumen de la fecha de corte</h2><div id="daily"></div></section><section><h2>Resumen mensual de movimientos confirmados</h2><div class="bars" id="bars"></div><p class="muted">Verde: ingresos · Rosa: gastos. Solo se consideran movimientos marcados.</p></section><section><h2>Movimientos confirmados por fecha</h2><div class="scroll"><table><thead><tr><th>Fecha</th><th class="num">Ingresos</th><th class="num">Gastos</th><th class="num">Balance acumulado</th></tr></thead><tbody id="periods"></tbody></table></div></section><section><h2>Sobre el saldo inicial</h2><p class="note">El saldo inicial es $0 antes del primer movimiento. Puedes registrar un ingreso o gasto de ajuste para reflejar un saldo anterior.</p></section></div>
 <div class="tabs" id="fijos"><section aria-labelledby="bulkGroupsTitle">
 <h2 id="bulkGroupsTitle">Reprogramar por concepto</h2>
@@ -84,7 +117,7 @@ footer{color:#82766d}
 <section><h2>Conceptos previos que puedes programar</h2><p class="muted">Son sugerencias, no reglas automáticas. Tú decides su fecha real de pago y su frecuencia.</p><div class="list" id="importedSeries"></div></section>
 </div>
 <div class="tabs" id="datos">
-<section><h2>Importar o respaldar</h2><p id="dataStatus" class="note"></p><p class="muted" id="appVersion">Versión 2026.12.05.1</p>
+<section><h2>Importar o respaldar</h2><p id="dataStatus" class="note"></p><p class="muted" id="appVersion">Versión 3.1 · dashboard e informes por categoría</p>
 <div class="toolbar"><label>Año de las columnas de enero a agosto del Excel<select id="xlsxYear"><option value="as-is">Conservar las fechas tal como están</option><option value="2027">Usar 2027 para enero a agosto</option></select></label><label>Importar archivo JSON<input id="restore" type="file" aria-describedby="importFileHelp"></label><button class="secondary" id="backup">Descargar respaldo JSON</button></div>
 <p class="muted" id="importFileHelp">Selecciona el JSON de Finanzas Myri en Descargas. La app revisa el contenido después de abrirlo, aunque tu teléfono no lo identifique como JSON.</p><p class="muted" id="importMessage" role="status"></p>
 <p>La importación sustituye los datos de esta copia, no los de la app anterior. El archivo convertido del Excel conserva las fechas de sus columnas y no marca los movimientos como pagados o recibidos. En el Excel, enero a agosto aparecen después de diciembre de 2026, pero dicen 2026. Elige «Usar 2027» si debían continuar en el año siguiente. El ajuste solo se aplica al archivo de importación, no a los respaldos. No subas estos archivos a GitHub.</p></section>
@@ -202,7 +235,68 @@ function render(){
  if(validDate(after))for(const r of db.rules){const d=nextDate(r,after);if(d)future.push(d)}
  const next=future.sort()[0];
  $('balanceNext').textContent=next?'Próxima fecha con movimientos: '+searchDateFormat.format(date(next))+'. El proyectado puede mantenerse igual hasta entonces si no cambian los movimientos incluidos.':'No hay movimientos registrados para después de este corte.';
- $('incomeList').innerHTML=today.filter(x=>x.type==='Ingreso').map(entryHtml).join('')||'<p class="muted">Sin ingresos para esta fecha.</p>';$('expenseList').innerHTML=today.filter(x=>x.type==='Gasto').map(entryHtml).join('')||'<p class="muted">Sin gastos para esta fecha.</p>';$('totalIn').textContent=money(sum(upto,'Ingreso'));$('totalOut').textContent=money(sum(upto,'Gasto'));$('totalBalance').textContent=money(sum(upto,'Ingreso')-sum(upto,'Gasto'));let real=sum(upto,'Ingreso')-sum(upto,'Gasto');let projected=upto.reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);let pendingIn=upto.filter(x=>!x.done&&x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0);let pendingOut=upto.filter(x=>!x.done&&x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);$('realBalance').textContent=money(real);$('projectedBalance').textContent=money(projected);$('pendingDifference').textContent=money(projected-real);$('projectionDetail').textContent='Ingresos pendientes hasta el corte: '+money(pendingIn)+' · Gastos pendientes hasta el corte: '+money(pendingOut)+' · Proyección = saldo real + ingresos pendientes − gastos pendientes.';$('daily').innerHTML=`<p><b>Ingresos confirmados:</b> ${money(sum(balanceDay,'Ingreso'))}</p><p><b>Gastos confirmados:</b> ${money(sum(balanceDay,'Gasto'))}</p><p class="muted">Pendientes del día: ${balanceDay.filter(x=>!x.done).length} movimientos.</p>`;let months=[...new Set(upto.map(x=>x.date.slice(0,7)))].sort();let max=Math.max(1,...months.flatMap(m=>{let z=upto.filter(x=>x.date.startsWith(m));return [sum(z,'Ingreso'),sum(z,'Gasto')] }));$('bars').innerHTML=months.map(m=>{let z=upto.filter(x=>x.date.startsWith(m)),i=sum(z,'Ingreso'),g=sum(z,'Gasto');return `<div class="barcol"><div class="pair"><div class="bar" title="Ingresos ${money(i)}" style="height:${105*i/max}px"></div><div class="bar exp" title="Gastos ${money(g)}" style="height:${105*g/max}px"></div></div><small>${m.slice(2)}</small></div>`}).join('')||'<p class="muted">Sin movimientos confirmados.</p>';let cuts=[...new Set(upto.filter(x=>x.done).map(x=>x.date))],bal=0;$('periods').innerHTML=cuts.map(d=>{let z=upto.filter(x=>x.date===d),i=sum(z,'Ingreso'),g=sum(z,'Gasto');bal+=i-g;return `<tr><td>${esc(d)}</td><td class="num green">${money(i)}</td><td class="num red">${money(g)}</td><td class="num">${money(bal)}</td></tr>`}).join('')||'<tr><td colspan="4">Aún no hay movimientos confirmados.</td></tr>';renderSearch();renderFixed();renderBulkGroups();renderDataStatus()}
+ $('incomeList').innerHTML=today.filter(x=>x.type==='Ingreso').map(entryHtml).join('')||'<p class="muted">Sin ingresos para esta fecha.</p>';$('expenseList').innerHTML=today.filter(x=>x.type==='Gasto').map(entryHtml).join('')||'<p class="muted">Sin gastos para esta fecha.</p>';$('totalIn').textContent=money(sum(upto,'Ingreso'));$('totalOut').textContent=money(sum(upto,'Gasto'));$('totalBalance').textContent=money(sum(upto,'Ingreso')-sum(upto,'Gasto'));let real=sum(upto,'Ingreso')-sum(upto,'Gasto');let projected=upto.reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);let pendingIn=upto.filter(x=>!x.done&&x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0);let pendingOut=upto.filter(x=>!x.done&&x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);$('realBalance').textContent=money(real);$('projectedBalance').textContent=money(projected);$('pendingDifference').textContent=money(projected-real);$('projectionDetail').textContent='Ingresos pendientes hasta el corte: '+money(pendingIn)+' · Gastos pendientes hasta el corte: '+money(pendingOut)+' · Proyección = saldo real + ingresos pendientes − gastos pendientes.';$('daily').innerHTML=`<p><b>Ingresos confirmados:</b> ${money(sum(balanceDay,'Ingreso'))}</p><p><b>Gastos confirmados:</b> ${money(sum(balanceDay,'Gasto'))}</p><p class="muted">Pendientes del día: ${balanceDay.filter(x=>!x.done).length} movimientos.</p>`;let months=[...new Set(upto.map(x=>x.date.slice(0,7)))].sort();let max=Math.max(1,...months.flatMap(m=>{let z=upto.filter(x=>x.date.startsWith(m));return [sum(z,'Ingreso'),sum(z,'Gasto')] }));$('bars').innerHTML=months.map(m=>{let z=upto.filter(x=>x.date.startsWith(m)),i=sum(z,'Ingreso'),g=sum(z,'Gasto');return `<div class="barcol"><div class="pair"><div class="bar" title="Ingresos ${money(i)}" style="height:${105*i/max}px"></div><div class="bar exp" title="Gastos ${money(g)}" style="height:${105*g/max}px"></div></div><small>${m.slice(2)}</small></div>`}).join('')||'<p class="muted">Sin movimientos confirmados.</p>';let cuts=[...new Set(upto.filter(x=>x.done).map(x=>x.date))],bal=0;$('periods').innerHTML=cuts.map(d=>{let z=upto.filter(x=>x.date===d),i=sum(z,'Ingreso'),g=sum(z,'Gasto');bal+=i-g;return `<tr><td>${esc(d)}</td><td class="num green">${money(i)}</td><td class="num red">${money(g)}</td><td class="num">${money(bal)}</td></tr>`}).join('')||'<tr><td colspan="4">Aún no hay movimientos confirmados.</td></tr>';renderSearch();renderFixed();renderBulkGroups();renderDashboard();renderReports();renderDataStatus()}
+
+const expenseCategories=['Vivienda','Alimentación','Transporte','Salud','Servicios','Mascotas','Entretenimiento','Compras','Deudas','Ahorro','Otros'];
+const incomeCategories=['Sueldo','Ingreso extra','Regalo','Reembolso','Otros'];
+function suggestedCategory(x){
+ if(x.category)return x.category;
+ const n=searchNorm(x.name);
+ const rules=[
+  ['Vivienda',/renta|hipoteca|mantenimiento|predial/],['Alimentación',/super|comida|restaurante|despensa|mercado/],
+  ['Transporte',/gasolina|uber|taxi|metro|estacionamiento|lavado auto/],['Salud',/medic|doctor|farmacia|terapia|consulta/],
+  ['Servicios',/luz|agua|internet|izzi|celular|telefono|gas natural/],['Mascotas',/bluey|veterin|croqueta|perro|guarderia/],
+  ['Deudas',/credito|creditea|prestamo|tarjeta|deuda/],['Ahorro',/ahorro|apartado/],['Entretenimiento',/cine|netflix|spotify|viaje/],
+  ['Sueldo',/nomina|sueldo|quincena|honorarios/],['Ingreso extra',/extra|bono|aguinaldo/]
+ ];
+ for(const [cat,re] of rules)if(re.test(n))return cat;
+ return 'Otros';
+}
+function rangeRows(from,to){
+ const rows=db.entries.filter(x=>x.date>=from&&x.date<=to).map(x=>({...x,virtual:false,done:!!x.done}));
+ const excluded=new Set(db.excluded);
+ for(const r of db.rules)for(const d of ruleDates(r,to,from)){
+  const id=r.id+'@'+d;if(excluded.has(id))continue;
+  rows.push({...r,id,source:r.id,virtual:true,date:d,done:db.checks[id]??(d===r.date&&!!r.done)});
+ }
+ return rows;
+}
+function categoryRows(rows,type){
+ const totals=new Map();
+ for(const x of rows.filter(x=>x.type===type)){const c=suggestedCategory(x);totals.set(c,(totals.get(c)||0)+Number(x.amount))}
+ return [...totals.entries()].sort((a,b)=>b[1]-a[1]);
+}
+function categoryChartHTML(rows){
+ if(!rows.length)return '<p class="muted">Aún no hay movimientos para mostrar.</p>';
+ const max=Math.max(1,...rows.map(x=>x[1]));
+ return rows.map(([name,value])=>'<div class="cat-line"><span>'+esc(name)+'</span><div class="cat-track"><div class="cat-fill" style="width:'+Math.max(2,value/max*100)+'%"></div></div><span class="cat-amount">'+money(value)+'</span></div>').join('');
+}
+function renderDashboard(){
+ const today=nowDate(),month=today.slice(0,7),upto=rangeRows('1900-01-01',today);
+ const real=upto.filter(x=>x.done).reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);
+ const projected=upto.reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);
+ const pin=upto.filter(x=>!x.done&&x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0);
+ const pout=upto.filter(x=>!x.done&&x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);
+ $('homeReal').textContent=money(real);$('homeProjected').textContent=money(projected);$('homePendingIn').textContent=money(pin);$('homePendingOut').textContent=money(pout);
+ const end30=play(today,30,'day'),up=rangeRows(today,end30).filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
+ $('homeUpcoming').innerHTML=up.length?up.map(x=>'<div class="entry pending"><div class="entry-info"><strong>'+esc(x.name)+'</strong><small>'+esc(x.date)+' · '+(x.type==='Ingreso'?'Por recibir':'Por pagar')+'</small></div><span class="amount '+(x.type==='Ingreso'?'green':'red')+'">'+money(x.amount)+'</span></div>').join(''):'<p class="muted">No hay movimientos pendientes en los próximos 30 días.</p>';
+ const monthRows=rangeRows(month+'-01',month+'-31');
+ $('homeCategories').innerHTML=categoryChartHTML(categoryRows(monthRows,'Gasto').slice(0,7));
+ const projections=[];let peak=1;
+ for(let i=0;i<6;i++){const start=play(today,i===0?0:1,'month').slice(0,7),end=play(today,i+1,'month');const rows=rangeRows(today,end);const bal=real+rows.filter(x=>x.date>today).reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);projections.push({label:new Intl.DateTimeFormat('es-MX',{month:'short'}).format(date(start+'-01')),value:bal});peak=Math.max(peak,Math.abs(bal))}
+ $('homeProjection').innerHTML=projections.map(p=>'<div class="proj-col"><span class="proj-value">'+money(p.value)+'</span><div class="proj-bar-wrap"><div class="proj-bar" style="height:'+Math.max(3,Math.abs(p.value)/peak*100)+'%"></div></div><span class="proj-month">'+esc(p.label)+'</span></div>').join('');
+}
+function renderReports(){
+ const month=$('reportMonth').value||nowDate().slice(0,7);if(!$('reportMonth').value)$('reportMonth').value=month;
+ const rows=rangeRows(month+'-01',month+'-31'),inc=rows.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out=rows.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);
+ $('reportIncome').textContent=money(inc);$('reportExpense').textContent=money(out);$('reportBalance').textContent=money(inc-out);
+ $('reportCategories').innerHTML=categoryChartHTML(categoryRows(rows,'Gasto'));
+ $('reportSources').innerHTML=categoryChartHTML(categoryRows(rows,'Ingreso'));
+ const trend=[];for(let i=5;i>=0;i--){const d=new Date(date(month+'-01'));d.setMonth(d.getMonth()-i);const m=ds(d).slice(0,7),r=rangeRows(m+'-01',m+'-31');trend.push({m,inc:r.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out:r.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0)})}
+ const max=Math.max(1,...trend.flatMap(x=>[x.inc,x.out]));
+ $('reportTrend').innerHTML=trend.map(x=>'<div class="proj-col"><span class="proj-value">'+money(x.inc-x.out)+'</span><div class="proj-bar-wrap" style="display:flex;align-items:end;gap:3px;padding:0 5px"><div class="proj-bar" title="Ingresos '+money(x.inc)+'" style="height:'+Math.max(2,x.inc/max*100)+'%;background:#5e9b83"></div><div class="proj-bar" title="Gastos '+money(x.out)+'" style="height:'+Math.max(2,x.out/max*100)+'%;background:#d97843"></div></div><span class="proj-month">'+x.m.slice(2)+'</span></div>').join('');
+}
+
 const searchNorm=value=>String(value??'').toLocaleLowerCase('es-MX')
  .normalize('NFD').replace(/\p{M}+/gu,'').replace(/[^\p{L}\p{N}]+/gu,' ').trim();
 const searchDateFormat=new Intl.DateTimeFormat('es-MX',{day:'numeric',month:'short',year:'numeric'});
@@ -424,9 +518,9 @@ document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{
  document.querySelectorAll('nav button').forEach(x=>x.classList.toggle('active',x===b));
  document.querySelectorAll('.tabs').forEach(x=>x.classList.toggle('active',x.id===b.dataset.tab));
  $('datebar').hidden=b.dataset.tab==='balance';
- if(b.dataset.tab==='balance')render();
+ if(b.dataset.tab==='balance'||b.dataset.tab==='inicio'||b.dataset.tab==='informes')render();
 });
-function addForm(id,type){
+document.querySelectorAll('[data-tab-jump]').forEach(b=>b.addEventListener('click',()=>document.querySelector('nav [data-tab="'+b.dataset.tabJump+'"]').click()));\n$('reportMonth').addEventListener('change',renderReports);\nfunction addForm(id,type){
  const f=$(id);
  f.onsubmit=e=>{
   e.preventDefault();
@@ -728,7 +822,7 @@ function loadCurrentOrMigrate(){
  return emptyDB();
 }
 db=loadCurrentOrMigrate();
-let initial=nowDate();$('cutoff').value=initial;$('balanceCutoff').value=initial;document.querySelectorAll('form input[name=date]').forEach(x=>x.value=initial);if(db.origin!=='empty')save();render();
+let initial=nowDate();$('reportMonth').value=initial.slice(0,7);$('cutoff').value=initial;$('balanceCutoff').value=initial;document.querySelectorAll('form input[name=date]').forEach(x=>x.value=initial);if(db.origin!=='empty')save();render();
 function refreshTodayBalance(){if(!document.hidden&&useTodayForBalance&&$('balanceCutoff').value!==nowDate())render()}
 document.addEventListener('visibilitychange',refreshTodayBalance);
 window.addEventListener('pageshow',refreshTodayBalance);
