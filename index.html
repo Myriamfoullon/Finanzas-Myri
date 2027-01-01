@@ -524,7 +524,7 @@ function renderFixed(){
   return `<div class="entry"><div class="entry-info"><strong>${esc(r.name)}</strong><small>${esc(r.type)} · ${esc(cadenceLabel(r))} · ${esc(dateText)}</small><label class="muted">Categoría<select data-fixed-category="${esc(r.id)}" aria-label="Categoría de ${esc(r.name)}">${options}</select></label></div><span class="amount">${esc(money(r.amount))}</span><button type="button" class="secondary tiny" data-fixed-id="${esc(r.id)}">Ajustar</button></div>`;
  }).join('');
  $('fixedList').innerHTML=active||'<p class="muted">Todavía no hay reglas. Agrega un ingreso o gasto con la opción Repetir.</p>';
- $('importedSeries').innerHTML=suggestions().map(({key,row,count})=>`<div class="entry"><div class="entry-info"><strong>${esc(row.name)}</strong><small>${esc(row.type)} · ${count} fechas en tus datos</small></div><button type="button" class="secondary tiny" data-suggest="${esc(key)}">Programar</button></div>`).join('')||'<p class="muted">No hay otros conceptos repetidos por revisar.</p>';
+ $('importedSeries').innerHTML=suggestions().map(({key,row,count})=>{const options=categories.map(c=>`<option value="${esc(c)}" ${(row.category||'Otros')===c?'selected':''}>${esc(c)}</option>`).join('');return `<div class="entry"><div class="entry-info"><strong>${esc(row.name)}</strong><small>${esc(row.type)} · ${count} fechas en tus datos</small><label class="muted">Categoría<select data-suggest-category="${esc(key)}" aria-label="Categoría de ${esc(row.name)}">${options}</select></label></div><button type="button" class="secondary tiny" data-suggest="${esc(key)}">Programar</button></div>`}).join('')||'<p class="muted">No hay otros conceptos repetidos por revisar.</p>';
 }
 $('fixedList').addEventListener('change',e=>{
  const select=e.target.closest('[data-fixed-category]');if(!select)return;
@@ -538,6 +538,12 @@ $('fixedList').onclick=e=>{
  openEditor({...r,date:upcoming||boundary,virtual:true},{rule:r,boundary,view:'fixed'});
  ed.date.value=upcoming||boundary;
 };
+$('importedSeries').addEventListener('change',e=>{
+ const select=e.target.closest('[data-suggest-category]');if(!select)return;
+ const key=select.dataset.suggestCategory, category=select.value;
+ for(const entry of db.entries){if(entry.imported&&groupKey(entry)===key)entry.category=category;}
+ save();render();
+});
 $('importedSeries').onclick=e=>{
  const button=e.target.closest('[data-suggest]');if(!button)return;
  const found=suggestions().find(x=>x.key===button.dataset.suggest);if(!found)return;
