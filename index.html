@@ -517,13 +517,20 @@ function suggestions(){
  }).sort((a,b)=>a.row.name.localeCompare(b.row.name,'es'));
 }
 function renderFixed(){
+ const categories=['Vivienda','Alimentación','Transporte','Salud','Servicios','Mascotas','Entretenimiento','Compras','Deudas','Ahorro','Otros','Sueldo','Ingreso extra','Regalo','Reembolso'];
  const active=db.rules.filter(r=>!r.until||r.until>nowDate()).map(r=>{
   const next=nextDate(r), dateText=next?'Próxima fecha: '+searchDateFormat.format(date(next)):'Sin próxima fecha';
-  return `<div class="entry"><div class="entry-info"><strong>${esc(r.name)}</strong><small>${esc(r.type)} · ${esc(cadenceLabel(r))} · ${esc(dateText)}</small></div><span class="amount">${esc(money(r.amount))}</span><button type="button" class="secondary tiny" data-fixed-id="${esc(r.id)}">Ajustar</button></div>`;
+  const options=categories.map(c=>`<option value="${esc(c)}" ${(r.category||'Otros')===c?'selected':''}>${esc(c)}</option>`).join('');
+  return `<div class="entry"><div class="entry-info"><strong>${esc(r.name)}</strong><small>${esc(r.type)} · ${esc(cadenceLabel(r))} · ${esc(dateText)}</small><label class="muted">Categoría<select data-fixed-category="${esc(r.id)}" aria-label="Categoría de ${esc(r.name)}">${options}</select></label></div><span class="amount">${esc(money(r.amount))}</span><button type="button" class="secondary tiny" data-fixed-id="${esc(r.id)}">Ajustar</button></div>`;
  }).join('');
  $('fixedList').innerHTML=active||'<p class="muted">Todavía no hay reglas. Agrega un ingreso o gasto con la opción Repetir.</p>';
  $('importedSeries').innerHTML=suggestions().map(({key,row,count})=>`<div class="entry"><div class="entry-info"><strong>${esc(row.name)}</strong><small>${esc(row.type)} · ${count} fechas en tus datos</small></div><button type="button" class="secondary tiny" data-suggest="${esc(key)}">Programar</button></div>`).join('')||'<p class="muted">No hay otros conceptos repetidos por revisar.</p>';
 }
+$('fixedList').addEventListener('change',e=>{
+ const select=e.target.closest('[data-fixed-category]');if(!select)return;
+ const rule=db.rules.find(r=>r.id===select.dataset.fixedCategory);if(!rule)return;
+ rule.category=select.value;save();render();
+});
 $('fixedList').onclick=e=>{
  const button=e.target.closest('[data-fixed-id]');if(!button)return;
  const r=db.rules.find(x=>x.id===button.dataset.fixedId);if(!r)return;
