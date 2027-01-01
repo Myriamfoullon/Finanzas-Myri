@@ -335,7 +335,7 @@ $('simForm').addEventListener('submit',e=>{e.preventDefault();const f=e.currentT
 
 function renderReports(){
  const month=$('reportMonth').value||nowDate().slice(0,7);if(!$('reportMonth').value)$('reportMonth').value=month;
- const rows=rangeRows(month+'-01',month+'-31'),inc=rows.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out=rows.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);
+ const rows=rangeRows(month+'-01',monthEnd(month)),inc=rows.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out=rows.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0);
  $('reportIncome').textContent=money(inc);$('reportExpense').textContent=money(out);$('reportBalance').textContent=money(inc-out);
  $('reportCategories').innerHTML=categoryChartHTML(categoryRows(rows,'Gasto'));
  $('reportSources').innerHTML=categoryChartHTML(categoryRows(rows,'Ingreso'));
