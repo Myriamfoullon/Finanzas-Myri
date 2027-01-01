@@ -252,6 +252,7 @@ function suggestedCategory(x){
  for(const [cat,re] of rules)if(re.test(n))return cat;
  return 'Otros';
 }
+function monthEnd(month){return ds(new Date(Number(month.slice(0,4)),Number(month.slice(5,7)),0,12))}
 function rangeRows(from,to){
  const rows=db.entries.filter(x=>x.date>=from&&x.date<=to).map(x=>({...x,virtual:false,done:!!x.done}));
  const excluded=new Set(db.excluded);
@@ -280,10 +281,10 @@ function renderDashboard(){
  $('homeReal').textContent=money(real);$('homeProjected').textContent=money(projected);$('homePendingIn').textContent=money(pin);$('homePendingOut').textContent=money(pout);
  const end30=play(today,30,'day'),up=rangeRows(today,end30).filter(x=>!x.done).sort((a,b)=>a.date.localeCompare(b.date)).slice(0,8);
  $('homeUpcoming').innerHTML=up.length?up.map(x=>'<div class="entry pending"><div class="entry-info"><strong>'+esc(x.name)+'</strong><small>'+esc(x.date)+' · '+(x.type==='Ingreso'?'Por recibir':'Por pagar')+'</small></div><span class="amount '+(x.type==='Ingreso'?'green':'red')+'">'+money(x.amount)+'</span></div>').join(''):'<p class="muted">No hay movimientos pendientes en los próximos 30 días.</p>';
- const monthRows=rangeRows(month+'-01',month+'-31');
+ const monthRows=rangeRows(month+'-01',monthEnd(month));
  $('homeCategories').innerHTML=categoryChartHTML(categoryRows(monthRows,'Gasto').slice(0,7));
  const projections=[];let peak=1;
- for(let i=0;i<6;i++){const start=play(today,i===0?0:1,'month').slice(0,7),end=play(today,i+1,'month');const rows=rangeRows(today,end);const bal=real+rows.filter(x=>x.date>today).reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);projections.push({label:new Intl.DateTimeFormat('es-MX',{month:'short'}).format(date(start+'-01')),value:bal});peak=Math.max(peak,Math.abs(bal))}
+ for(let i=0;i<6;i++){const start=play(today,i,'month').slice(0,7),end=play(today,i+1,'month');const rows=rangeRows(today,end);const bal=real+rows.filter(x=>x.date>today).reduce((v,x)=>v+(x.type==='Ingreso'?1:-1)*Number(x.amount),0);projections.push({label:new Intl.DateTimeFormat('es-MX',{month:'short'}).format(date(start+'-01')),value:bal});peak=Math.max(peak,Math.abs(bal))}
  $('homeProjection').innerHTML=projections.map(p=>'<div class="proj-col"><span class="proj-value">'+money(p.value)+'</span><div class="proj-bar-wrap"><div class="proj-bar" style="height:'+Math.max(3,Math.abs(p.value)/peak*100)+'%"></div></div><span class="proj-month">'+esc(p.label)+'</span></div>').join('');
 }
 function renderReports(){
@@ -292,7 +293,7 @@ function renderReports(){
  $('reportIncome').textContent=money(inc);$('reportExpense').textContent=money(out);$('reportBalance').textContent=money(inc-out);
  $('reportCategories').innerHTML=categoryChartHTML(categoryRows(rows,'Gasto'));
  $('reportSources').innerHTML=categoryChartHTML(categoryRows(rows,'Ingreso'));
- const trend=[];for(let i=5;i>=0;i--){const d=new Date(date(month+'-01'));d.setMonth(d.getMonth()-i);const m=ds(d).slice(0,7),r=rangeRows(m+'-01',m+'-31');trend.push({m,inc:r.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out:r.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0)})}
+ const trend=[];for(let i=5;i>=0;i--){const d=new Date(date(month+'-01'));d.setMonth(d.getMonth()-i);const m=ds(d).slice(0,7),r=rangeRows(m+'-01',monthEnd(m));trend.push({m,inc:r.filter(x=>x.type==='Ingreso').reduce((v,x)=>v+Number(x.amount),0),out:r.filter(x=>x.type==='Gasto').reduce((v,x)=>v+Number(x.amount),0)})}
  const max=Math.max(1,...trend.flatMap(x=>[x.inc,x.out]));
  $('reportTrend').innerHTML=trend.map(x=>'<div class="proj-col"><span class="proj-value">'+money(x.inc-x.out)+'</span><div class="proj-bar-wrap" style="display:flex;align-items:end;gap:3px;padding:0 5px"><div class="proj-bar" title="Ingresos '+money(x.inc)+'" style="height:'+Math.max(2,x.inc/max*100)+'%;background:#5e9b83"></div><div class="proj-bar" title="Gastos '+money(x.out)+'" style="height:'+Math.max(2,x.out/max*100)+'%;background:#d97843"></div></div><span class="proj-month">'+x.m.slice(2)+'</span></div>').join('');
 }
